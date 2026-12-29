@@ -1,0 +1,111 @@
+{
+  "schema": "llmdoc.meta/v3",
+  "baseline": {
+    "revision": "2e56ad1499f1849bec6b08dcde3249c2ce1bb5f3",
+    "verifiedAt": "2026-12-29T15:57:02Z"
+  },
+  "documents": {
+    "architecture.mdx": {
+      "validatedRevision": null
+    },
+    "combat/admission.mdx": {
+      "validatedRevision": null
+    },
+    "combat/equipment.mdx": {
+      "validatedRevision": null
+    },
+    "combat/guides.mdx": {
+      "validatedRevision": null
+    },
+    "combat/model4.mdx": {
+      "validatedRevision": null
+    },
+    "combat/replay.mdx": {
+      "validatedRevision": null
+    },
+    "guide/cloud.mdx": {
+      "validatedRevision": null
+    },
+    "guide/development.mdx": {
+      "validatedRevision": null
+    },
+    "guide/inventory.mdx": {
+      "validatedRevision": null
+    },
+    "guide/planning.mdx": {
+      "validatedRevision": null
+    },
+    "guide/playback.mdx": {
+      "validatedRevision": null
+    },
+    "guide/setup.mdx": {
+      "validatedRevision": null
+    },
+    "guide/troubleshooting.mdx": {
+      "validatedRevision": null
+    },
+    "legacy/architecture.mdx": {
+      "validatedRevision": null
+    },
+    "legacy/calibration.mdx": {
+      "validatedRevision": null
+    },
+    "legacy/data.mdx": {
+      "validatedRevision": null
+    },
+    "legacy/manual.mdx": {
+      "validatedRevision": null
+    },
+    "maintenance.mdx": {
+      "validatedRevision": null
+    },
+    "reference/api.mdx": {
+      "validatedRevision": null
+    },
+    "reference/revisions.mdx": {
+      "validatedRevision": null
+    },
+    "reference/sources.mdx": {
+      "validatedRevision": null
+    },
+    "reports/combat7.mdx": {
+      "validatedRevision": null
+    },
+    "reports/combat8.mdx": {
+      "validatedRevision": null
+    },
+    "reports/guide30.mdx": {
+      "validatedRevision": null
+    },
+    "reports/model4.mdx": {
+      "validatedRevision": null
+    },
+    "reports/workbench-rc4.mdx": {
+      "validatedRevision": null
+    },
+    "runtime/contracts.mdx": {
+      "validatedRevision": null
+    },
+    "runtime/delivery.mdx": {
+      "validatedRevision": null
+    },
+    "runtime/legacy.mdx": {
+      "validatedRevision": null
+    },
+    "runtime/snapshots.mdx": {
+      "validatedRevision": null
+    },
+    "runtime/workbench.mdx": {
+      "validatedRevision": null
+    },
+    "start.mdx": {
+      "validatedRevision": null
+    }
+  },
+  "convergence": {
+    "capturedAt": "2026-12-29T15:57:02Z",
+    "source": "init",
+    "documentCount": 32,
+    "totalEstimatedTokens": 30171
+  }
+}
