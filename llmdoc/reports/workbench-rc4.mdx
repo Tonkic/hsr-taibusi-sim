@@ -1,0 +1,33 @@
+---
+description: "RC.4 前端验收记录：浏览器视口、回放、合成库存、图鉴和资源采样。"
+kind: reference
+relations:
+  related: [runtime/workbench.mdx, guide/development.mdx]
+---
+
+# RC.4 前端验收记录
+
+这是对应构建的测试结果，不代表后来修改过的工作区也已通过。当前操作见[新版工作台](../runtime/workbench.mdx)，复验方法见[前端测试](../guide/development.mdx#新版前端)。
+
+## 浏览器操作覆盖
+
+类型检查 0 错误、0 警告，单测 23/23，构建、体积、组件、模拟端到端和真实 Rust 回归通过。1440、390、320 像素均覆盖强化普攻、攻略试穿、保留首步搜轴（34 + 38 步）、自动配队、改轴冲突、播放接管与撤销、纯光锥合并、手动试装带入单靶、评分、优化、跨队逐档搜轴、星启三队和单怪。使用项目合成样例，未查找私人导出、联网同步或切换数据。截图见本机 `frontend/reports/migration-*.png`。
+
+## 单独验证的配装流程
+
+攻略队伍预览经真实浏览器验证。另用合成 24 件遗器、4 张光锥完成攻略独占分配、8 金单侧开局与攻略优化的客户端联调；不将这条直接调用记为全流程浏览器验收。与旧版差异：单靶场景参数用 JSON 编辑，沿用新版按键、分开设置关卡和阵容，不复刻旧版 Python 搜索回退或自定义立绘管理。
+
+## 回放与图鉴
+
+四份 `tests-rust/replays/` 模型 4 回放原样复算，最长双轴 640 + 243 步。可检查末步、跳回首步、查看下一步；错误文件不替换原局。图鉴在上述三种宽度和 768 像素宽通过，校验 196 张本机官方遗器 PNG。截图位于本机 `frontend/reports/model4-*.png`。
+
+## 构建体积和内存
+
+入口 JS gzip 52,702 字节，全部 JS gzip 102,254 字节。真实 Rust 和本机图片、1440 × 900 下，渲染进程工作集增量 36.21、35.86、36.12 MiB，中位数 36.12 MiB。空闲 60 秒请求、绘制、动画和重排均为 0；开关角色详情 20 次前后均为 2,228 个节点、93 个监听器。
+
+## 验证入口
+
+<CodeRef path="frontend/tests/migration.mjs" symbol="migration" />
+
+<CodeRef path="frontend/tests/model4.mjs" symbol="modelFour" />
+<CodeRef path="frontend/tests/perf.mjs" />

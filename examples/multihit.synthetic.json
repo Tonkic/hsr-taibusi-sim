@@ -1,0 +1,10 @@
+{
+  "source": "synthetic",
+  "reference": "Experimental split in multihit.json, seed 15; not game measurements",
+  "checks": [
+    {"kind": "damage", "actor": "1002", "action": "skill", "occurrence": 1, "hit": 1, "crit": false, "field": "amount", "observed": 159.95, "tolerance": 0.005},
+    {"kind": "damage", "actor": "1002", "action": "skill", "occurrence": 1, "hit": 2, "crit": true, "field": "amount", "observed": 239.93, "tolerance": 0.005},
+    {"kind": "break", "actor": "1002", "occurrence": 1, "field": "amount", "observed": 2119.25, "tolerance": 0.005},
+    {"kind": "damage", "actor": "1002", "action": "skill", "occurrence": 1, "hit": 3, "crit": false, "field": "amount", "observed": 355.45, "tolerance": 0.005}
+  ]
+}

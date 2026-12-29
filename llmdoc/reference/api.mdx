@@ -1,0 +1,147 @@
+---
+description: "Rust CLI 参数、模型名单、HTTP 路径、请求示例和攻略文件格式。"
+kind: reference
+relations:
+  related: [runtime/contracts.mdx, combat/admission.mdx, combat/guides.mdx]
+---
+
+# Rust 命令行、模型和 HTTP 接口
+
+[文档首页](../start.mdx) · [环境变量](../guide/development.mdx#环境变量) · [排查错误](../guide/troubleshooting.mdx)
+
+适用于工作区的 `star-cli` 和 `star-server`。旧版请看 [Python 命令行](../legacy/calibration.mdx#命令行示例)。RC.4 在 RC.2 基线和 RC.3 扩展上增加模型 4。请以 OpenAPI <CodeRef path="contracts/v1/openapi.json" /> 的 `info.version` 判断手头文件的修订，不要根据生成器或页面名称推断。
+
+| 要核对什么 | 从哪里开始 |
+| --- | --- |
+| 快照和命令行 | [单靶示例](#运行单靶示例) · [数据命令](#管理数值版本) |
+| 为什么名单不同 | [模型与角色](#模型与角色) |
+| 本机服务 | [请求示例和基础 POST](#rc2-接口) · [GET 下载](#资料与样例下载) · [扩展 POST](#源码扩展) |
+| 本地攻略文件 | [导入攻略](#导入攻略) |
+
+## 运行单靶示例
+
+在仓库根目录打开 PowerShell，设置好 [STAR_DATA_DIR](../guide/development.mdx#环境变量)。以下示例使用默认 Cargo 输出目录；若设置了 `CARGO_TARGET_DIR`，请相应调整 `$cli`。安装包用户直接指定包内程序路径，另行提供示例输入。
+
+```powershell
+cargo build --release --locked -p star-cli
+if ($LASTEXITCODE -ne 0) { throw '构建失败' }
+$cli = (Resolve-Path .\target\release\star-cli.exe).Path
+& $cli --help
+& $cli check
+& $cli panel 1002 --level 80
+& $cli run examples\duo.json --runs 100 --seed 7
+$replay = Join-Path $env:TEMP ('duo-' + [guid]::NewGuid() + '.json')
+& $cli run examples\duo.json --save $replay --json
+& $cli verify $replay
+& $cli calibrate examples\duo.json examples\duo.synthetic.json
+```
+
+- `check` 输出数值版本、来源、计数和单靶处理器。`panel` 默认 80 级。
+- `run` 读取场景 <CodeRef path="examples/duo.json" />。`--runs` 为 1 至 10000；多次运行使用连续种子，仅返回汇总。`--save` 只允许单次运行且不会覆盖文件。
+- `verify` 用回放的快照重新计算。不要把交互指令轴 `star-lab-1`、场景或合成观测 <CodeRef path="examples/duo.synthetic.json" />当作单靶回放。
+- `calibrate` 比较同一场景与观测。退出码 0 表示成功，1 表示有校准项失败，2 表示输入或执行错误。详见[校准字段](../legacy/calibration.mdx#逐项校准)。
+
+## 管理数值版本
+
+以下子命令接在 `star-cli` 后。大写参数代表要替换的值。切换前记录 `active` 和 `previous`，不要用在用目录做试验。
+
+| 命令 | 效果 |
+| --- | --- |
+| `data status` | 本机查看当前和上一版本。与数值校验 `check` 分开 |
+| `data check` | 主动检查来源，可能联网，不切换 |
+| `data stage` | 准备并校验候选，保留现用版本 |
+| `data apply VERSION` | 确认候选指纹后执行一次切换 |
+| `data update` | 一步检查、准备并按需启用；无网页二次确认 |
+| `data rollback` | 切回上一版。断线先查状态，不要盲目重试 |
+| `data import SOURCE --output DIR` | 从固定来源重建到新的空目录；可传 `--cache DIR` |
+| `data expand --data DIR` | 为对应基础数据安装固定增量；可传 `--cache DIR` |
+
+`data check`、`data stage`、`data update` 支持 `--source DIR`、`--cache DIR` 和 `--nanoka`。渠道选 `live`（默认）、`latest` 或 `playsage`；最后一种只改变 Nanoka 来源，并非全离线。参见 CLI 分派 <CodeRef path="crates/cli/src/main.rs" />。
+
+## 模型与角色
+
+单靶演练只有丹恒和娜塔莎两个处理器。下表是**交互推演**的角色 ID，不是图鉴总数，也不是每个技能已验证的承诺。名单以当前服务返回的 `roster` 为准。
+
+| 模型 | 角色范围 | 适用情形 |
+| --- | --- | --- |
+| 1 | 14 人：`1002`、`1105`、`1013`、`1103`、`1106`、`1202`、`1206`、`1110`、`1009`、`1109`、`1003`、`1101`、`1102`、`1303` | 兼容旧轴，须匹配历史指纹 |
+| 2 | 上述名单加 `1204`，共 15 人 | 默认 `POST /lab/options` 发送 `{}` |
+| 3 | 模型 2 加 `1213`、`1306`、`1217`、`1309`、`1222`，扩展可用时共 20 人 | RC.3 扩展，显式选择；不是默认网页名单 |
+| 4 | 当前快照 101 个角色 ID，原版核心机制近似 | RC.4 新版工作台默认显式提交 `{"model":4}`；不是空对象请求的默认模型 |
+
+角色准入 <CodeRef path="crates/application/src/content.rs" />与模型选择 <CodeRef path="crates/application/src/lab/mod.rs" />分开。`pin` 绑定模型、数值指纹和终局档案摘要。更换数据或档案后重新获取 `pin`，不要手动替换前缀或拼接旧指令。
+
+## RC.2 接口
+
+这里列出 RC.4 仍支持的基础路径。RC.3 起追加的路径见[源码扩展](#源码扩展)。
+
+请求发往本机服务打印的回环地址，路径没有 `/v1` 前缀。POST 使用 `Content-Type: application/json`，请求体不能为空，必须是 JSON 对象（可以是 `{}`）。
+
+`Host` 必须匹配。提供 `Origin` 时必须同源，`/lab/`、`/data/` 和下方扩展路由强制要求同源 `Origin`。数据 POST 上限 4096 字节，其他 POST 上限 8 MiB。
+
+服务已在开发端口启动时，用另一个 PowerShell 窗口检查默认模型：
+
+```powershell
+$base = 'http://127.0.0.1:18765'
+$headers = @{ Origin = $base }
+$options = Invoke-RestMethod -Method Post -Uri "$base/lab/options" -Headers $headers -ContentType 'application/json' -Body '{}'
+$options.pin
+```
+
+成功时显示 `2:` 开头的指纹。想复现新版工作台的请求，请把 `-Body '{}'` 换成 `-Body '{"model":4}'`。在支持模型 4 的环境中应看到 `4:` 开头的指纹。两种请求不能混用旧指令。
+
+未启动终局服务时，先按[排障步骤](../guide/troubleshooting.mdx#服务返回错误)检查档案与数据。
+
+| 用途 | RC.2 的 POST 路径 |
+| --- | --- |
+| 关卡、行动与计划 | `/lab/options`、`/lab/run`、`/lab/axis`、`/lab/plan`、`/lab/allocate` |
+| 单靶、图鉴、背包和配装 | `/run`、`/catalog`、`/panel`、`/inventory`、`/score`、`/optimize` |
+| 数据检查与切换 | `/data/status`、`/data/check`、`/data/stage`、`/data/apply`、`/data/rollback` |
+| 本机导出与参考资料 | `/data/stock-list`、`/data/stock-preview`、`/data/avatars`、`/data/dossier`、`/data/cones`、`/data/endgame`、`/data/enemy-icons` |
+
+用 `options` 取配置，用 `run` 返回的 `choices` 原串追加指令，再用 `axis` 检查步骤。RC.2 至 RC.4 的 `Line.maxItems` 为 640；其他修订请同时核对类型源和服务端检查，不要截断或拆轴冒充完整结果。计划通过复算（`verified`）不代表达到目标（`passed`）。
+
+## 资料与样例下载
+
+RC.4 声明 18 个 GET 路径。下列是直接访问 `star-server` 时的路径，不是文件系统位置。`{hash}` 使用索引返回的摘要；没有图片时应回退到文字。
+
+- 字典与索引：`/definitions.js`、`/endgame.json`、`/enemy-icons.json`、`/avatar-cache.json`、`/wiki-icons.json`。
+- 头像与立绘：`/portraits/{hash}.webp`、`/avatars/{hash}.png`。
+- 合成样例：`/duo`、`/multihit`、`/equipment-demo`、`/lab-stars.json`、`/lab-zero.json`。
+- 图鉴：`/dossier/index.json`、`/dossier/{hash}.webp`、`/dossier/relic/{hash}.png`、`/dossier/sky.webp`、`/dossier/deck.webp`、`/dossier/dossier-icons.webp`。
+
+图鉴索引的资料不能直接当作已持有装备。字段和错误响应见 OpenAPI <CodeRef path="contracts/v1/openapi.json" /> 和[契约变更记录](revisions.mdx)。
+
+## 源码扩展
+
+Rust 路由 <CodeRef path="crates/server/src/main.rs" />和数据中心 <CodeRef path="crates/infrastructure/src/sync/center.rs" />合计注册 26 个 POST。相对于 RC.2 的 23 个，下面三个由 RC.3 生成器 <CodeRef path="contracts/v1/build.cjs" />和攻略类型 <CodeRef path="contracts/v1/guides.cjs" />补充。新版开发代理 <CodeRef path="frontend/dev/bridge.ts" /> 已转发这三个接口；页面使用范围见[查技能与按攻略试穿](../guide/inventory.mdx#查技能与按攻略试穿)。
+
+| 扩展 POST | 输入示例 | 行为与限制 |
+| --- | --- | --- |
+| `/combat/data` | `{"id":"1002","eidolon":0}` | 角色 ID 为可选数字字符串，星魂为 0–6 整数，默认 0。返回战斗资料及覆盖信息 |
+| `/guides/list` | `{}` | 读取与当前数值匹配的本机攻略；只接受空对象 |
+| `/guides/apply` | `{"action":"preview","id":"1002","build":0,"branch":0}` | 要求攻略含该角色和首套方案的首个配装分支。使用已校验攻略计算，不直接修改库存 |
+
+`/lab/options` 可显式选择模型 3 或 4。请按[模型与角色](#模型与角色)匹配客户端和服务；使用返回的完整 `pin`，不要向只接受模型 1、2 的 RC.2 客户端发送新指纹。
+
+## 导入攻略
+
+攻略是可选本机资料，不随运行包提供。只接受加载器 <CodeRef path="crates/infrastructure/src/guides/mod.rs" />锁定摘要的 UTF-8 原始 JSON，或含对应 `archive-data` 元素的 HTML 普通文件，最大 8 MiB。不是任意网页或通用攻略转换器。
+
+1. 确认已取得有权使用的核验版本，并在当前终端设置好 `$cli` 和匹配的数值目录。
+2. 导入到新文件。只有原文、映射和编译结果都通过校验才写入。
+
+   ```powershell
+   $archive = (Resolve-Path -LiteralPath (Read-Host '已核验的攻略原文')).Path
+   $book = Join-Path $env:LOCALAPPDATA ('star-guides-' + [guid]::NewGuid() + '.json')
+   & $cli guides import $archive $book
+   if ($LASTEXITCODE -ne 0) { throw '导入失败，保留原有配置' }
+   $env:STAR_GUIDE_FILE = $book
+   & $cli guides list
+   ```
+
+3. 检查输出中的 `release`、`digest` 和 `counts`。若要让服务读取该文件，请从设好变量的终端启动新服务。导入命令本身不会切换正在运行的进程。
+
+未指定路径时，开发环境从当前目录的 `packaging/local-guides/HDvatbl2RdJhTitq.json` 读取；运行包从包根的 `local-guides/` 读取同名文件。文件摘要或数据版本不匹配时，恢复匹配的副本，不要改摘要或覆盖旧文件。
+
+攻略操作 <CodeRef path="crates/application/src/guides/mod.rs" />支持 `preview`、`score`、`optimize`、`retain`、`team` 和 `allocate`。单角色操作选 `build` 或 `team` 之一，索引从 0 开始。建议原样传回目录的 `release` 和 `digest`，以便拒绝过期选择。推荐权重不是战斗公式。

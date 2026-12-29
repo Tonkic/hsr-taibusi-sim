@@ -1,0 +1,38 @@
+---
+description: "角色准入与模型选择：图鉴可查却不能出战、星魂覆盖、技能参数缺失和战技点上限。"
+kind: reference
+relations:
+  requires: [architecture.mdx]
+  related: [runtime/contracts.mdx]
+code:
+  paths:
+    - crates/application/src/content.rs
+    - crates/application/src/content/**
+    - crates/application/src/lab/mod.rs
+    - crates/application/src/lab/view.rs
+    - crates/application/src/lab/tests/expanded.rs
+    - crates/infrastructure/src/combat_data.rs
+    - crates/engine/src/expanded.rs
+---
+
+# 角色准入：为什么图鉴可见却不能出战
+
+诊断“角色找不到”时先分清四件事：数值表里有记录、技能具有可解析参数、当前模型能编译该角色、当前局面有合法指令。每一步都可能独立失败。
+
+## 核对模型与角色准入名单
+
+- 单靶 `check.kits` 不是交互名单。交互推演读取 `/lab/options` 的 `roster`。
+- 空对象默认模型 2。模型 1 保留历史规则。模型 3 需要显式请求 `{"model":3}`，而且扩展名单必须编译成功。不能通过手改 `pin` 前缀切换。
+- 扩展名单包括饮月、花火、藿藿、知更鸟和灵砂。当前 ID 对照由 [接口参考](../reference/api.mdx) 维护。
+
+- 新版工作台显式选择模型 4。要复现网页名单，请用相同的 `{"model":4}` 请求，而不是空对象。按 **T** 查看本场名单；自动配队的候选数量不是总人数。
+
+## 再检查机制
+
+`/combat/data` 说明资料和覆盖范围。等级未决、参数缺失和真实数值为零不是同一状态。星魂提高技能等级也不意味着额外机制全部生效。检查 `coverage`，不要从描述文字推导新触发。
+
+角色接入要同时核对准入、输入编译、引擎动作、状态投影和历史模型。[模型 4 的规则与验证](model4.mdx)按角色和关卡分开说明。模型 3 的 `spCap` 来自本队，不得在界面固定为 5。至少验证一次普通开局和一次扩展角色开局，并对比同一步的状态与检查视图。
+
+<CodeRef path="crates/application/src/content.rs" symbol="admitted" />
+<CodeRef path="crates/application/src/lab/mod.rs" symbol="Lab" />
+<CodeRef path="crates/application/src/lab/view.rs" />

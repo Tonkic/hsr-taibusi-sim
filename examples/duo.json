@@ -1,0 +1,21 @@
+{
+  "seed": 7, "av": 550, "sp": 3, "heal_at": 0.7,
+  "team": [
+    {
+      "id": "1002", "energy": 50, "rotation": ["skill", "skill", "basic"],
+      "cone": {"id": "20000", "level": 80, "rank": 5},
+      "relics": [
+        {"id": "61021", "level": 15, "main": 1, "subs": [{"id": 8, "count": 3, "step": 4}]},
+        {"id": "61022", "level": 15, "main": 1},
+        {"id": "61023", "level": 15, "main": 4},
+        {"id": "61024", "level": 15, "main": 4}
+      ]
+    },
+    {"id": "1105", "energy": 45, "cone": {"id": "20001", "rank": 5}}
+  ],
+  "enemy": {
+    "hp": 60000, "level": 90, "attack": 950, "spd": 140, "toughness": 60,
+    "weakness": ["Wind", "Physical"], "res": {"Wind": 0, "Physical": 0},
+    "elite": true, "effect_res": 0.1, "hit_energy": 10
+  }
+}

@@ -1,0 +1,27 @@
+[package]
+name = "star-infrastructure"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+star-domain = { path = "../domain" }
+star-application = { path = "../application" }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+getrandom = "0.4"
+sha1 = "0.10"
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+unicode-normalization = "0.1"
+regex = "1"
+crc32fast = "1"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+ryu = "1"
+thiserror = "2"
+ureq = { version = "3.6", default-features = false, features = ["native-tls-no-default", "gzip"] }
+
+tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }

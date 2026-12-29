@@ -1,0 +1,61 @@
+---
+description: "云端构建与浏览器测试：GitHub Actions 编译 Windows 包，Codespaces 私有预览，授权数据留在本机。"
+kind: guide
+relations:
+  requires: [architecture.mdx]
+  related: [guide/development.mdx, runtime/delivery.mdx]
+code:
+  paths:
+    - .github/workflows/windows.yml
+    - .devcontainer/devcontainer.json
+    - frontend/tests/preview.mjs
+    - frontend/tests/server.mjs
+    - tools/notices.cjs
+---
+
+# 云端构建与浏览器测试
+
+只想试界面，选私有预览。想用真实数据而不在本机编译，下载 Windows 构建包。GitHub Pages 只能托管静态文件，不能执行 `star-server`。Actions 任务结束后也不会保留在线服务。
+
+## 启用前检查
+
+公开仓库仅包含筛选后的源码、说明和开发样例。首次上传前，先确认账号、费用和权限，审核待推送的所有提交，包括历史中的素材、路径、回放和数据清单。忽略规则不保护已跟踪文件。不要上传私人库存、凭据、图片缓存、游戏文件或未经授权的资料。未审核旧历史时，改用经过筛选的独立源码快照；保留本地历史供对照。
+
+## 只用浏览器预览
+
+1. 在仓库的 **Code → Codespaces** 中创建开发环境。容器配置 <CodeRef path=".devcontainer/devcontainer.json" /> 提供 Node 和 Rust，预览只需要 Node。
+2. 在容器根目录运行：
+
+   ```sh
+   npm ci --prefix frontend
+   npm --prefix frontend run preview:cloud
+   ```
+
+3. 在 **Ports** 中确认 15174 为 **Private**，然后在浏览器打开。页头应显示 **模拟模式**。对 E1 执行一次普攻，按 **R** 检查行动。改过代码后停止并重新启动预览以重新构建。
+4. 结束时按 Ctrl+C，然后停止 Codespace。不长期保留闲置实例。
+
+预览脚本 <CodeRef path="frontend/tests/preview.mjs" /> 单独生成样例页面，不提供源文件、开发代理或资料中间件。它不读取本机数据，不提供完整战斗。出现 403 时核对端口和转发域名，不要将允许的主机设为全部，也不要公开后端端口。若要在云环境验证 Rust，使用 `cargo test --workspace --locked`；不要直接把 18765 对外发布。
+
+## 下载免编译的 Windows 包
+
+1. 在 **Actions → Windows build and browser tests** 查看 `main` 的构建，或在已启用工作流的默认分支选择 **Run workflow**。仅使用自己信任并审核过的提交。
+2. 在成功记录的 **Artifacts** 下载对应的 `star-windows-提交号`，解压到新目录。拉取请求只测试，不上传程序。产物保留 7 天，过期后重新构建。
+3. 打开 PowerShell，进入解压目录，指定[已授权的数值与终局副本](setup.mdx#准备数值与终局档案)：
+
+   ```powershell
+   $env:STAR_DATA_DIR = (Resolve-Path -LiteralPath (Read-Host '授权数据目录')).Path
+   $env:STAR_OFFLINE = '1'
+   .\bin\star-cli.exe check
+   if ($LASTEXITCODE) { throw '请检查授权数据目录和版本' }
+   .\start-viewer.cmd
+   ```
+
+4. 访问终端打印的回环地址，确认 **本机 Rust**，执行[第一步](../runtime/workbench.mdx#完成第一步并检查结果)。缺表或缺档案时接口会返回 503，不会自动改用模拟响应。按 Ctrl+C 关闭服务。
+
+构建包中的 `bin/`、`frontend/dist/`、第三方声明和两个启动脚本需一起保留。运行不需要 Cargo、Node 或 Python。它不包含完整数据、攻略或恢复清单，不能当作 [star-pack 完整离线包](../runtime/delivery.mdx)。不要将预编译程序混入正在修改的源码目录，否则启动器会优先使用旧程序。
+
+## 哪些检查在云端运行
+
+工作流 <CodeRef path=".github/workflows/windows.yml" /> 使用只读仓库权限，运行 Rust 默认测试和发布编译、契约正反例、前端类型检查、`test:portable`、生产构建、体积检查和 Chrome 模拟战斗。`test:server` <CodeRef path="frontend/tests/server.mjs" /> 另从组装目录启动真实服务，检查页面、样例、无数据 503 与跨来源 403。`tools/notices.cjs` 汇集依赖声明，与模型 4 上游声明一并随构建包分发。上传清单不包含 `target/`、截图和本机数据。
+
+完整 `npm test` 中的套装和行迹用例需要活动表，组件测试需要图鉴和图片。冻结验收、真实战斗、攻略、完整图鉴和性能测试仍按[本机验收要求](development.mdx#新版前端)执行。云端通过不代表这些测试已通过。

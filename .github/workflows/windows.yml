@@ -1,0 +1,74 @@
+name: Windows build and browser tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      STAR_OFFLINE: '1'
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    steps:
+      # The generated OpenAPI file is checked byte-for-byte, including LF.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: cargo test --workspace --locked
+      - run: cargo build --release --locked -p star-server -p star-cli -p star-pack
+      - run: npm ci --prefix tests-rust/validator --ignore-scripts --no-audit --no-fund
+      - run: node contracts/v1/build.cjs --check
+      - run: node contracts/v1/demo.cjs --check
+      - run: node tests-rust/check-contract.cjs
+        env:
+          NODE_PATH: ${{ github.workspace }}/tests-rust/validator/node_modules
+      - run: npm ci --prefix frontend --no-audit --no-fund
+      - run: npm --prefix frontend run check
+      - run: npm --prefix frontend run test:portable
+      - run: npm --prefix frontend run build
+      - run: npm --prefix frontend run size
+      - run: npm --prefix frontend run test:e2e
+      - name: Stage only the Windows programs, launchers and production UI
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'star-windows'
+          New-Item -ItemType Directory "$out/bin", "$out/frontend/dist/assets" -Force | Out-Null
+          foreach ($name in 'star-server','star-cli','star-pack') {
+            Copy-Item "target/release/$name.exe" "$out/bin/"
+          }
+          Copy-Item start-viewer.cmd,update-data.cmd $out
+          Copy-Item crates/engine/MODEL4-NOTICES.txt $out
+          node tools/notices.cjs "$out/THIRD-PARTY-NOTICES.txt"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item frontend/dist/index.html "$out/frontend/dist/"
+          foreach ($asset in Get-ChildItem frontend/dist/assets -Force) {
+            if ($asset.PSIsContainer -or $asset.LinkType -or $asset.Name -notmatch '^(?:[\w-]+\.(?:css|js)|dossier-text\.json)$') {
+              throw "Review unexpected asset: $($asset.Name)"
+            }
+            Copy-Item -LiteralPath $asset.FullName -Destination "$out/frontend/dist/assets/"
+          }
+      - name: Open the real Rust server in Chrome without any data
+        run: npm --prefix frontend run test:server -- "${{ runner.temp }}/star-windows"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: star-windows-${{ github.sha }}
+          path: ${{ runner.temp }}/star-windows/
+          if-no-files-found: error
+          retention-days: 7

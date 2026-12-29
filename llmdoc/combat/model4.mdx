@@ -1,0 +1,72 @@
+---
+description: "模型 4 规则：角色覆盖、资源与自动行动、敌方增援、条件装备、规则指纹和冻结回归。"
+kind: architecture
+relations:
+  requires: [combat/admission.mdx]
+  related: [combat/replay.mdx, reference/api.mdx, reports/model4.mdx, reports/combat8.mdx]
+code:
+  paths:
+    - crates/engine/src/rules/**
+    - crates/engine/src/hostile.rs
+    - crates/engine/src/invasion.rs
+    - crates/engine/src/strife.rs
+    - crates/application/src/content/roster4.rs
+    - crates/application/src/lab/tests/model4.rs
+    - crates/application/src/lab/tests/model4/**
+---
+
+# 模型 4 规则：如何判断一次推演能说明什么
+
+新版工作台默认选择模型 4。它使用本地数据近似模拟角色核心机制。**角色能出战、行动能重放、伤害符合实机，是三个不同的问题。** 前两项可以用本地测试核对，第三项还需要独立测量。
+
+## 先确认你在比较同一个模型
+
+| 入口 | 预期行为 |
+| --- | --- |
+| 新版工作台连接本机 Rust 服务 | 初始请求显式选择模型 4。按 **T** 查看本场名单 |
+| 直接向 `/lab/options` 发送 `{}` | 为兼容旧客户端，返回模型 2。对照网页时请发 `{"model":4}` |
+| 打开交互回放 | 先核对原始 `pin`。请求后续操作时使用服务给出的完整指纹，不另拼模型号 |
+
+`pin` 是这一局的版本标识。模型 4 还把规则修订和终局档案一起纳入指纹。因此即使装备、关卡、种子和角色看起来一样，较早的回放也可能被拒绝。
+
+例如，1037 第 12 层的两份短轴，前四步相同，但 [combat-7](../reports/combat7.mdx) 第五步打狂徒，[combat-8](../reports/combat8.mdx) 改打狮鹫。当前实现绑定 `combat-8`。核对旧记录时用对应版本的隔离环境，不要手改回放。
+
+## 从角色到一次行动
+
+1. **生成名单。** 在原有 20 个角色 ID 上加入 81 条绑定。应用层校验角色身份和 0 至 6 魂的输入，整批成功才加入名单。101 个 ID 不等于 101 种独立机制。
+2. **选择队伍。** 固定队不传 `pool` 时只编译上阵成员；显式给候选池时，库存模式要给池内成员提供穿戴记录。自动配队的候选数量与角色总数无关。
+3. **执行指令。** 从当前可选动作中选择目标并结算费用。一次指令可能带来多次攻击、追击或自动行动。不要按日志行数计算玩家步数。
+4. **推进时间。** 伙伴行动和形态到期各有时钟，按行动值（AV）推进。遇到额外回合等限制时，以服务当步给出的合法动作判断能否插入终结技。
+5. **核对结果。** 同时比较队伍资源、敌方生命和下一步可选动作。要查两条轴从哪里开始不同，按[最小复现步骤](replay.mdx#最小复现)逐步对照。
+
+## 按现象定位实现
+
+| 现象 | 先核对 | 为什么 |
+| --- | --- | --- |
+| 能量或战技点和预期不同 | `rules/actions.rs`、`rules/mod.rs`、`rules/clocks.rs` | 特殊资源、费用和自动时钟不等于普通能量 |
+| 追击、护盾或救援次数不同 | `rules/reactions.rs`、`rules/protection.rs` | 触发有来源和时点；嵌套攻击不能按每行日志重复派发反应 |
+| 欢愉伤害或笑点不同 | `rules/elation.rs`、`rules/awards.rs`、`rules/ensemble.rs` | 欢愉使用独立基数；自然演出消耗笑点池，固定演出不消耗。好活按所属角色的自然回合到期 |
+| 同一装备的面板和战中收益不同 | `rules/equipment.rs`、`rules/modifiers.rs` | 条件效果可能只在开场、动作前或动作后触发 |
+| 多出敌人，或目标扣血不等于队伍伤害 | `hostile.rs`、`invasion.rs`、`strife.rs` | 关卡按敌人 ID 选择脚本。召唤物绑定主人实例；共享生命和机制失血需要分别核算 |
+
+以上引擎文件均相对 `crates/engine/src/`。部分敌方脚本只在模型 4 的混沌非单怪场景启用；部分援军要求同波只有一种对应家族。轮转、持续时间和连带倍率仍是近似，不能外推到所有关卡。
+
+## 复核修改
+
+- 先看[首轮模型验收的环境与命令](../reports/model4.mdx#验证方法)。使用隔离的冻结数据，不要拿现用库存代替合成样例。
+- `every_kit_acts_and_forks` 比较受控动作和搜索分支；`every_member_acts_from_natural_opening` 验证自然开局。通过只说明这些输入下的一致性。
+- 改变结算时序或角色条件后，再看 `combat_eight_frozen_floor_twelve` 和[版本对照](../reports/combat8.mdx#旧档与重复种子)。不要复用旧规则指纹来掩盖差异。
+- 检查 `coverage.missing` 和 `warnings`。列表为空不证明所有星魂、联动、秘技、分段或随机分布均已校准。
+
+## 实现与测试依据
+
+<CodeRef path="crates/application/src/content/roster4.rs" symbol="RULES" />
+<CodeRef path="crates/application/src/lab/mod.rs" />
+<CodeRef path="crates/application/src/lab/encounter.rs" />
+<CodeRef path="crates/engine/src/rules/mod.rs" />
+<CodeRef path="crates/engine/src/rules/elation.rs" />
+<CodeRef path="crates/engine/src/invasion.rs" />
+<CodeRef path="crates/engine/src/strife.rs" />
+<CodeRef path="crates/application/src/lab/tests/model4.rs" symbol="every_kit_acts_and_forks" />
+<CodeRef path="crates/application/src/lab/tests/model4.rs" symbol="every_member_acts_from_natural_opening" />
+<CodeRef path="crates/application/src/lab/tests/model4/combat_two.rs" symbol="combat_eight_frozen_floor_twelve" />

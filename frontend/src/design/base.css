@@ -1,0 +1,51 @@
+:root {
+  color-scheme:dark; --ink:#edf5ff; --sub:#a9bcd4; --cyan:#6ce8f4; --gold:#ffda91;
+  --line:#31405a; --panel:#111d31; --red:#ff9293; --gap:12px; --control:44px;
+  --edge:clamp(24px,3.5vw,80px); --focus:2px solid #fff2b3;
+  font:15px/1.5 'Segoe UI','Microsoft YaHei UI','PingFang SC',system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; -webkit-text-size-adjust:100%;
+}
+* {box-sizing:border-box}
+h1,h2,h3,p {margin:0}
+h2 {font-size:21px;letter-spacing:1px} h3 {font-size:16px;margin:22px 0 10px}
+small {font-size:13px;color:var(--sub)} strong {color:var(--gold)}
+svg {display:block;flex-shrink:0}
+button {font:inherit;color:inherit;background:none;border:0;padding:0;min-height:var(--control);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border-radius:6px;touch-action:manipulation}
+button:disabled {cursor:not-allowed;color:#95a3b6}
+button:not(:disabled):active {opacity:.82}
+:focus-visible {outline:var(--focus);outline-offset:2px}
+kbd {font:12px/19px 'Segoe UI',sans-serif;display:inline-block;min-width:21px;text-align:center;border:1px solid #8099b669;border-radius:4px;color:var(--sub)}
+button.primary {background:linear-gradient(115deg,#83f1f4,#54c8e6);color:#041c2a;font-weight:700;border:1px solid #adfbff;padding:0 16px}
+button.primary:disabled {background:#243147;color:#a9b7ca;border-color:#394762}
+.icon {width:44px}
+.splash {min-height:100dvh;display:grid;place-content:center;text-align:center;justify-items:center;gap:16px;padding:20px}
+.splash svg,.bio small,.diff b {color:var(--cyan)}
+[role=alert] {color:var(--red)}
+dialog {background:var(--panel);border:1px solid #435777;color:var(--ink);width:min(480px,100%);max-width:100%;height:100dvh;max-height:100dvh;padding:0;margin:0 0 0 auto;overscroll-behavior:contain}
+dialog::backdrop {background:#020813b5}
+dialog.compact {height:auto;max-height:90dvh;width:min(420px,94%);margin:auto;border-radius:12px}
+.sheet {min-height:100%;overflow-wrap:anywhere}
+.sheet header {background:#142238;position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 10px 24px;border-bottom:1px solid var(--line)}
+.content {padding:20px 24px 32px}.content p {margin:10px 0 16px;line-height:1.8;white-space:pre-line}
+.content>.primary,.secondary {width:100%;margin-top:10px}
+.secondary,.tabs button:not(.primary) {background:#1c2a40;border:1px solid #3b5069;padding:0 12px}
+.tabs,.bio,.lineup {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs button[aria-pressed=true] {border-color:var(--cyan);color:var(--cyan)}
+.lineup button {flex:1;flex-direction:column;padding:8px 0;background:#1b2941;min-width:20%;font-size:14px}
+.portrait {display:grid;place-items:center;flex:none;overflow:hidden;background:#21334f;aspect-ratio:1}
+.portrait img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;min-height:0;min-width:0}
+.portrait .missing {font-weight:600;letter-spacing:1px;color:#bccde1}
+.lineup .portrait {width:50px;border-radius:50%}.bio {gap:20px}.bio .portrait {width:35%;border-radius:8px;aspect-ratio:6/7}.bio h2 {font-size:29px;margin:6px 0}
+.diff {display:grid;align-items:center;grid-template-columns:1.4fr 1fr 18px 1.1fr;text-align:right;border-bottom:1px solid var(--line);min-height:38px;font-size:14px}
+.diff>:first-child {text-align:left}summary {cursor:pointer;line-height:44px;color:var(--cyan)}
+@media (hover:hover) {button:not(:disabled):hover {color:var(--cyan)}button.primary:not(:disabled):hover{background:#abffff;color:#061629}}
+@media (max-width:740px) {
+  :root {--edge:14px;--gap:8px;font-size:14px}
+  dialog:not(.compact) {width:100%;height:auto;max-height:88dvh;margin:auto 0 0;border-radius:15px 15px 0 0}
+  .sheet header {padding:6px 8px 6px 16px}.content {padding:12px 14px max(24px,env(safe-area-inset-bottom))}
+  .diff {font-size:13px}.diff small {font-size:12px}.tabs {gap:5px}.tabs button:not(.primary){padding:0 8px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  dialog[open] {animation:enter .15s ease-out}
+  @keyframes enter {from{opacity:.45;transform:translateY(10px)}}
+}

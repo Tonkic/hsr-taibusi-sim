@@ -1,0 +1,133 @@
+---
+description: "旧版 Python 工作进程、规则归属、原生内核与兼容验收；不用于新版 Rust 服务。"
+kind: architecture
+relations:
+  related: [runtime/legacy.mdx]
+---
+
+# 旧版架构与变更契约
+
+> 旧运行时已退役。以下路径和命令仅适用于[导出的历史副本](../runtime/legacy.mdx#恢复历史基线)。
+
+**范围**：本文只描述 `hsr-viewer`、`hsr_sim/` 和 `ui/`。新服务不使用这里的 Python worker。请按需查看[新版架构](../architecture.mdx)、[测试指南](../guide/development.mdx)或[文档首页](../start.mdx)。
+
+采用模块化单体：一个本机 HTTP 服务，旧回放、手动数据管理、交互推演、AI 搜索四个独立 Python worker（按需启动），无框架浏览器页面。分层约束规则归属，不执行下载的算法。
+
+## 规则归属
+
+| 问题 | 唯一规则入口 | 消费方与边界 |
+| --- | --- | --- |
+| 属性、命途、部位、元素、动作叫什么？ | `hsr_sim/definitions.json`、`rules.py` | Rust 从项目内 JSON 提供 `/definitions.js`；`ui/core.js` 只做展示转换。Python 导入器负责外部别名及百分数换算。 |
+| 装备是否合法？ | `equipment.py` 的 `RollBudget`、`sub_value`、`validate_preview`、`normalize_cone` | `inventory.py` 负责适配格式，不改变练度规则；`Catalog.affixes` 兼容原调用。显示值只能在静态装备路径使用。 |
+| 最终面板是多少？ | `Catalog.panel` 组合成长、满行迹、装备和光锥处理器 | `Scorer` 只估算分数，预览不影响实际属性。`Search.prepare` 生成搜索特征；Rust 搜索后 `Search.rank` 用同版本面板复核。 |
+| 谁能战斗、何时用终结技、能优化什么？ | `kits.py` 的 `KITS`、`wants_ultimate`、`objectives` | `directory` 将可用目标按默认顺序下发。优化器服务端也校验，不用 UI 选项代替规则。未注册角色只有静态评分。 |
+| 输入如何校验？ | `Scenario.parse`、角色构造器、`hit_plans` | CLI、校准、搜索和回放统一经 `Battle`；浏览器的种子、AV、事件数及请求大小是额外传输或计算限制。 |
+| 谁执行结算？ | `Battle` 调度队伍、单靶和行动；`hits.py` 负责分段与击破规则 | `BREAK_RULES` 只登记已实现的机制。能显示七种弱点不意味着已实现七种击破。 |
+| 伤害、治疗、动作和回放从哪里来？ | `trace.py`、`replay.execute` | 有效伤害按初始 HP − 剩余 HP；个人贡献按事件归属，避免从已取整文本反推。Python 决定步界与汇总，Rust `frames.rs` 索引状态，JS 只展示和定位。 |
+| 哪些角色能参加交互推演？ | `characters/registry.py` 按旧版、当前可用、原生已验证三份名单准入 | `characters/base.py` 的 `skill_inputs` 与正式 `unit` 共用等级参数。仅有角色文件不注册；`native.supported` 先检查 ID 和 Profile，再检查装备。`kits.py` 是独立的旧单靶入口。 |
+| 手动与 AI 如何共享规则？ | `tactics.Archive` 读档案与面板，`rotation.Rotation` 管理可选动作和结算，`planner.judge` 判定范围、成本与目标 | `lab.Lab` 提供 `/lab/options`、`/lab/run`、`/lab/plan`。Rust 限本机同源、分离锁与工作进程；`ui/lab.js` 不自算伤害、能量和计分。 |
+| 限时效果如何追踪？ | `effects.RULES`、`buff/extend/triggers/tick` 与 `Rotation.apply` | 效果对象不可变，分支复制容器。只为所选指令打开 `effect_trace`；来源和原因由 Python 生成，浏览器不推导时钟。 |
+| 个人资源与召唤时钟如何维护？ | `resource_rules.compile_resource` 解析已处理星魂的参数，`resources.py` 与 `src/combat/resources.rs` 执行同一份指令 | 角色适配器拥有初值、上限和事件增量；战斗核心拥有触发时机、并列顺序与分支隔离；前端只消费 `resourceInfo`、`resourceChanges`。 |
+| 分支由谁计算？ | `planner.search_node` → `native.Evaluator` → `src/combat` | 只加速单节点的试跑与束搜索；Python 控制候选池、成本、固定前缀、跨队时钟、重新执行及完整判定。 |
+| 改动某一指令会影响哪些步骤？ | `axis.inspect_axis` 经 `/lab/axis` 重放原轴，`Rotation.choices/step` 复核后续 | `ui/axis.js` 只呈现原步号、关联事件、断点与对比。采用前由 `ui/lab.js` 通过 `/lab/run` 从头核对。单关重排、断点补全走计划 worker，保留其他关的指令与共享时钟；不改变模型 pin 和导出格式。 |
+| 什么数据正在生效？ | `catalog.version_pointer`、`tools.sync_data` | CLI 和数据中心共享 `release_status`、`can_stage`、`stage`、`switch`；网页额外校验票据和明确确认。 |
+| 如何补全角色立绘和星魂说明？ | `tools.character_reference.sync` 手动同步，`hsr_sim.character_reference.read` 按 StarRailRes 提交读取 | `inventory.directory` 只向静态资料提供立绘摘要与文本；`avatars.js` 的 `illustration` 优先个人立绘，`dossier.js` 展示星魂，不进入结算。 |
+| 谁能提交异步结果？ | `ui/core.js` 的 `latestIntent`、`showPage`、`api` | 发起导航时取令牌，不以活动按钮是否相同判断请求新旧。预设、面板、库存评分和搜索窗口各自独立。 |
+
+## 不变量
+
+- 允许部分遗器记录用于对照实验，省略词条不能增加已知词条的可强化次数。OCR 数值按截断容差匹配最少可行次数。非法预览无法进入评分；批量导入可仅忽略异常预览，并明确提示。光锥缺失突破或 `null` 按等级推断，交界选低阶，显式不兼容则拒绝。外部导入缺失实际等级时按适配器的 1 级处理，实验场景默认 80 级。
+- `schema:1` 回放只保存 `schema / snapshot / scenario / result`。先按指纹选目录，再一次重算、逐事件及最终状态核验。`steps` 是内部投影，`frames` 是 HTTP 展示结果，二者都不能写进回放。旧 CLI 单个弱点字符串只在已保存回放的适配层转为单元素列表，仍需通过完整校验。
+- 不改变随机抽取、同 AV 次序、击破插队、提前死亡取消余段的语义。增加事件时一起核对 `definitions.json`、`trace.py`、`frames.rs`、校准定位和 UI 详情；不能只加一个显示字符串。
+- 配装搜索完成不代表采纳。权重变更刷新评分，采纳候选才替换试装；两者都不改原始库存及列表筛选。并行搜索跨工作进程时携带版本，不能以返回时的活动版本替代。
+- 数值快照、终局参考档案和头像索引独立。新候选在临时目录校验成功后才改名；切换时在锁内重读活动版本，原子替换 `active/previous`。手动更新时校验图片摘要并复用相同内容，不自动检查上游。库存仅驻留页面，个人图片仅驻留浏览器。
+- `/data/dossier` 校验活动版本、来源、Git blob 和角色及星魂元数据，复用已核验的 WebP，发布前复核活动版本。`data/dossier-cache/` 按 SHA-256 存图，按提交原子发布清单。读取时不跨版本拼接，不更新数值指针，不向战斗队员卡提供缓存立绘。
+- `Search.prepare` 只为当前配装计分，不计算强化预测。联合配装按光锥基础速度、速度差与暴击率差分组，同组共享 Rust 枚举。批量复算 `Battle.samples` 只共享只读开局配置、面板及技能参数；每个种子的角色、计时、资源、随机流、治疗和持续伤害独立。新增 Kit 若有可变容器，必须隔离并与正常回放逐种子对照。单靶批量摘要不作为回放文件。
+- 推演记录只信任合法配置和指令，不采纳外部状态。`MODEL:数值指纹:档案摘要` 绑定规则版本，改结算语义须升级 MODEL。搜索可 `fork` 运行态，但不能修改共享面板和敌人模板。独立节点以实际侧别派生随机流，重配不得重用角色。所有推荐轴从开局重新执行，复核节点与整体结果，再返回页面。单侧、单怪和整关不互相冒充。
+- 战斗日志的 `actor`、`targets` 和按敌人序号汇总的 `hits` 只投影实际结算，开局可有 step 0 敌方先手。`ui/motion.js` 不解析中文日志、不推算目标或改写指令。图鉴索引只在本地读取；`foe` 使用个人导入的 `m<变体ID>:avatar`，与按名称查询的静态 `monster` 分离。换关、拖动、离页和暂停取消临时动效。
+- 交互推演的静态 `actorPanel`、`enemyPanel` 头像槽使用个人图优先、本机图鉴回退。怪物同时订阅变体 ID 和名称索引。面板重绘时按槽、ID 和名称复用图片节点。`motion.js` 单独绘制命中环与个人出手标记，不以静态图为动画主体。图片和 URL 不进入模拟器、搜索分支或保存的指令轴。
+
+### 本地战斗内核
+
+服务通过 `current_exe()` 注入 `HSR_LOCAL_KERNEL`，浏览器不能选程序。`--combat-worker` 不监听端口。节点任务含已校验面板、技能、各波次、逐阶段击破值、初始随机种子和合法前缀，不传原始库存。每个节点独立稳定排序，最多 4 人、5 个同场目标、640 步、束宽 32、24,000 次展开。精搜在同一请求内复用合法试跑；兼容的 2–3 个节点交给 Rust scoped threads 并行，按输入顺序收回，`kernelMs` 计墙钟，不能把线程时间累加。单节点不拆分。星魂技能等级、静态面板及条件参数由 Python 编译；Rust `loadout.rs`、`skills.rs`、`triggers.rs` 使用同一份输入计算动态效果。非零魂不再整体排除；`native.supported` 对未迁移的条件卡或套装保留 `pythonOnly`，与运行故障 `fallbacks` 区分。
+
+`search_policy.py` 向两端提供权重与试跑预算。模型 2 按速度节奏与削韧进度辅助筛选，先探查前缀后开局，再沿较优轴分段抽样；每次精搜另有 8 / 24 / 96 次局部试跑上限。`expanded` 仅计束展开，`localTrials` 计局部试跑，`localImproved` 计发生改进的节点调用。模型 1 与贪心初筛不做局部试跑。三队混沌失败候选用独立节点完成数、进度、最弱关和团灭惩罚筛选；`nodeTrials` 仅作解释。重组、降金和前缀续算均按共享轮数复核。跨配装比较使用 `resultRank`，由已复算整关结果产生。
+
+`tactics.Archive` 分开模型 1 和模型 2 的模板与 pin，仅当数值及档案哈希匹配才接受旧轴。`combat_rules.py` 按版本编译角色、命途、套装件数及叠影，`passives.py` 负责条件和时钟，`reactions.py` 负责追击、神君与自动动作。每场独立复制战斗面板，不能把已经应用团队加成的面板作为下一次开局输入。`test_model2.py` 覆盖固定档位、转移、技能倍率、召唤、分配和三节点并行对照。
+
+同源 `/lab/allocate` 在计划 worker 按固定阵容做配装建议。`allocation.match` 以部位为单位做最大权匹配，`card_frontier` 对每命途按人员子集和金数做动态规划，再合并预算。每张卡、每件遗器按输入数组中的物理序号独占。`outfits` 保留散件匹配，再尝试套装部位约束与速度、充能偏好，锁定套装时对冲突实物重新匹配。`variants` 按金数递增，`alternatives` 保存同档不重复方案。静态偏好不计入伤害。页面最多复算六档，每档最多三套；已达标档比较完同档再停止。导出仅保存入选配置和指令，不携带候选清单、物理序号和搜索状态。
+
+生产路径验证指令前缀和预算，Python 从已校验的前缀依次检查候选合法性，精确核对未取整终态（含随机流、行动距离、效果值/来源/时钟、目标序号和下一步选项），然后按整关共享时钟从头重算。超时（单次通信 10 秒）、协议错误或差异均停用本请求余下的原生调用，返回 `engine/nativeCalls/fallbacks`；下次请求可重试。内部 `trace` 模式仅供测试对照开局与每个决策点，效果原因和文字事件不跨引擎。扩展效果或技能后须同步核对 Rust 分支，未经支持的形态留在 Python。`star-lab-1` 不保存这些内部状态。
+
+### P2 第一批：个人资源与召唤行动
+
+当前支持一个角色一个有上限的整数资源，可选一条随资源变速的召唤时钟。`Resource` 按 `meter` 或 `charge` 存放标量，规则与时钟描述不可变。`compile_resource` 是角色到资源指令的唯一适配入口，输入为 `prepare_team` 处理后的角色；输出在开局安装，`native._unit` 下发同一份初值、上限、事件和时钟参数，不从中途面板反推。`add` 按事件次数累加或衰减，`set` 覆盖；结果截断到 `[0,cap]`。没有注册的角色不自动获得资源。旧模型不执行这套指令。
+
+| 事件 | 当前时点 | 消费方 |
+| --- | --- | --- |
+| `skill` / `ult` | 主行动结算后、连锁追击前 | 神君段数、虎克强化战技 |
+| `targets` / `decay` | 去重目标与火弱点加权后 / 允许衰减的回合开始 | 艾丝妲蓄能 |
+| `sword_proc` / `follow` | 每次剑势命中后 / 追击轮次结束前 | 素裳剑势、黑塔二魂起的暴击层数 |
+| `breaks` / `release` | 同批击破充能，达到上限后先扣除再追击 | 姬子充能 |
+| `summon_end` | 召唤行动后，嵌套反应前 | 神君段数重置 |
+
+所有存活拥有者的时钟先比较后推进；严格同刻按队员、敌人、召唤物排序，各组用原槽位顺序，关卡时限边界优先。混沌换波重置行动距离，保留资源；拥有者倒下后时钟停止。当前只注册神君行动，不代表已实现其他召唤、忆灵或队伍共享资源。新行动需在 `Reactions.summon_turn` 和 Rust `summon_turn` 成对登记，暂未支持时保留兼容路径。
+
+`/lab/run` 的模型 2 队员和 `/lab/axis` 检查的前后队员可读 `resourceInfo`（无资源时为空）：`key,label,value,cap`，可选 `summon:{name,speed,eta}`，eta 为剩余 AV。检查额外返回有序 `resourceChanges`：`actor,key,label,event,before,after,cap,overflow,av`；同一指令可先加段再归零或重置，不可用净变化替代。只在检查目标指令时采集，搜索和 `star-lab-1` 不带轨迹。保留原 `resource/charge/summon` 字段；`summon` 原值是行动距离，不是 AV。
+
+### 角色模块与并行开发
+
+按 旧版内部模块分工说明 单写入者协作。独立适配器样例 `characters/c1204.py` 提供 `CID`、`PROFILE` 和纯资源编译函数。`compile_resource` 优先调用已登记的 `Profile.resource`，其他五类保留原适配，不重复定义。`Profile` 不持有战斗状态，不序列化回调，目标类型须由 `Rotation.choices` 支持。未移植角色不发原生任务；通过逐步一致性核验后方可扩充 `NATIVE_PROFILES`。模型 1 只读原 14 人，不能通过库存路径绕过。
+
+## 扩展与验收
+
+1. 新角色先补注册和规则样例；不要在 `Battle` 或 UI 以具体角色 ID 分支。新套装、光锥先确认静态表与已验证触发效果的区别，再接 `SET_EFFECTS` / `CONE_EFFECTS`。未知机制保持提示或拒绝，禁止用相近规则猜算。
+2. 新入口复用 `api`、统一字典与现有应用服务。数据迁移用临时目录测试，禁止拿使用中的 `data/current.json` 做切换实验。档案文本与技能 ID 不直接执行；只在独立推演模型显式接入已声明的语义与近似。
+3. 在项目根目录运行：
+
+```powershell
+cargo build --release --locked --offline
+# 仅在当前 PowerShell 会话中为离线对照测试指定刚构建的本机程序。
+$env:HSR_LOCAL_KERNEL = (Resolve-Path .\target\release\hsr-viewer.exe).Path
+python -X utf8 -m unittest discover -s tests
+Remove-Item Env:HSR_LOCAL_KERNEL
+cargo fmt --check
+cargo test --locked --offline
+cargo clippy --locked --offline --all-targets -- -D warnings
+```
+
+更新服务后另开终端，使用隔离 Chromium（需 Playwright）：
+
+```powershell
+python -X utf8 tests/contracts_browser.py
+python -X utf8 tests/axis_browser.py
+python -X utf8 tests/motion_browser.py
+python -X utf8 tests/resources_browser.py
+python -X utf8 tests/avatar_browser.py
+python -X utf8 tests/lab_http.py
+python -X utf8 tests/lab_browser.py
+python -X utf8 tests/station_browser.py
+python -X utf8 tests/dossier_browser.py
+# 以下全量测试需要已同步的立绘、星魂和头像缓存
+python -X utf8 tests/reference_browser.py
+```
+
+`test_contracts.py` 覆盖多入口装备约束、角色能力、旧格式兼容、单次重算、暂存失败与过期切换。浏览器测试覆盖导航竞态、搜索未采纳、错误响应、伤害一致性和头像联动。不接入外部账号，不启用定时任务。
+
+### 配装与战斗性能复测
+
+启动 release 服务后执行 `python -X utf8 tests/gear_benchmark.py <导出的装备JSON>`，可加 `--borrow`。输入为 HSR-Scanner / Reliquary v4 或纯装备清单，仅读装备；不下载样本。使用固定 12 人阵容、静态评分、14 件预选、按队伍顺序排除已分配的库存序号和冲突项，按实际等级装配，缺装备则报错，不代表持有这些角色。随后以种子 7、fast、星启三队，分别测 1037 第 12 层、2028 和 3023 第 4 层，并重放每条指令核对整关结果。此脚本不改网页库存或游戏。评分与顺序分配不承诺团队最优；通过复算不等于通关。
+
+单靶对比用 `examples/duo.json`，两名角色统一满练度及静态装备、敌方生命 100 万、550 AV、种子 7–14；HSR-Scanner 公开 `sample_output.json` 仅作压测，丹恒要求速度 134、暴击率 45%、预选 14、入围 24，预热后取 5 次中位数。分开看 Rust 组合筛选和含序列化、面板及战斗的请求总耗时。不要把组合数、搜轴展开节点数当成完整战斗场次。
+
+### 交互搜轴基准（模型 1）
+
+本机 Ryzen 7 9700X、Python 3.12.0、Rust release，数值 `56ac996a1750`、终局档案 `035aaf54261b`。复用加载后的 `Archive`，固定 `STAR_TEAMS`、合成装备 variant 0、seed 7、`scope=triple`、`goal=stars`、`budget=fast`、紊流 0。预热后交替设置或清空 `HSR_LOCAL_KERNEL`，比较 `planner.plan` 各 5 次的中位数（毫秒，含最终复算，不含 HTTP）。核对指令、节点状态、整场判定、展开数且要求零回退。分项是各自中位数，不含共享时钟与最终整关重放，不能相加当作总耗时。
+
+| 最高层 | 展开 | Python | Rust + Python | 内核 | 编码与通信 | 候选复核 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1037 混沌 12 | 5400 | 216.74 | 66.62 | 4.21 | 2.71 | 23.01 |
+| 2028 虚构 4 | 4633 | 120.86 | 21.59 | 3.04 | 8.71 | 3.94 |
+| 3023 末日 4 | 5400 | 135.66 | 31.82 | 3.93 | 1.96 | 13.59 |
+
+上述三关均未达标。混沌第 1 关耗尽共享轮数，后两关没有剩余指令窗口；三队均参与搜索。`test_native.py` 的阶段与补位小样仅用于边界验证，不作为上述数据来源。

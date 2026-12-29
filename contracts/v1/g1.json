@@ -1,0 +1,110 @@
+{
+  "openapi":"3.1.0",
+  "info":{"title":"太卜司 · G1 合成队伍","version":"1.0.0-g1.1","description":"旧 URL，不加 /v1。目标协议，不代表路由已实现。仅回环；Host 匹配且必须带同源 Origin。POST application/json，1..8388608 字节。Cache-Control: no-store。有限 JSON 数值，计算用双精度；比例 0.1=10%，HP/伤害/能量为点，韧性按普攻 10；不从显示值反推结算。模型、pin、协议独立。"},
+  "servers":[{"url":"http://127.0.0.1:18765","description":"开发，不占用正式端口"}],
+  "paths":{
+    "/lab/options":{"post":{"operationId":"labOptions","description":"{} 取 Options；有 period 取 Targets，先拿同一服务的 pin。","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/OptionsRequest"}}}},"responses":{
+      "200":{"description":"分支由请求决定","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OptionsResponse"}}}},
+      "400":{"$ref":"#/components/responses/Invalid"},"403":{"$ref":"#/components/responses/Forbidden"},"409":{"$ref":"#/components/responses/Busy"},"413":{"$ref":"#/components/responses/Size"},"422":{"$ref":"#/components/responses/Rejected"},"503":{"$ref":"#/components/responses/Unavailable"}
+    }}},
+    "/lab/run":{"post":{"operationId":"labRun","description":"只信配置与玩家指令，从头重放。按节点原序返回。失败保留上次成功状态。","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RunRequest"}}}},"responses":{
+      "200":{"description":"开局或重放","content":{"application/json":{"schema":{"$ref":"#/components/schemas/RunResponse"}}}},
+      "400":{"$ref":"#/components/responses/Invalid"},"403":{"$ref":"#/components/responses/Forbidden"},"409":{"$ref":"#/components/responses/Busy"},"413":{"$ref":"#/components/responses/Size"},"422":{"$ref":"#/components/responses/Rejected"},"503":{"$ref":"#/components/responses/Unavailable"}
+    }}},
+    "/lab/axis":{"post":{"operationId":"labInspect","description":"仅 inspect；检查已执行的一条指令，不写回轴。","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/InspectRequest"}}}},"responses":{
+      "200":{"description":"该步之前到下一决策点","content":{"application/json":{"schema":{"$ref":"#/components/schemas/InspectResponse"}}}},
+      "400":{"$ref":"#/components/responses/Invalid"},"403":{"$ref":"#/components/responses/Forbidden"},"409":{"$ref":"#/components/responses/Busy"},"413":{"$ref":"#/components/responses/Size"},"422":{"$ref":"#/components/responses/Rejected"},"503":{"$ref":"#/components/responses/Unavailable"}
+    }}}
+  },
+  "components":{
+    "responses":{
+      "Invalid":{"description":"请求格式错误","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}},"text/plain":{"schema":{"type":"string"}}}},
+      "Forbidden":{"description":"Host 或 Origin 不符或缺少 Origin","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}},"text/plain":{"schema":{"type":"string"}}}},
+      "Busy":{"description":"同类请求繁忙","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}},"text/plain":{"schema":{"type":"string"}}}},
+      "Size":{"description":"请求体不在允许范围","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}},"text/plain":{"schema":{"type":"string"}}}},
+      "Rejected":{"description":"过期 pin、非法指令、无效配置或下标","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}},
+      "Unavailable":{"description":"未接入或服务不可用","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}},"text/plain":{"schema":{"type":"string"}}}}
+    },
+    "schemas":{
+      "Error":{"type":"object","required":["error"],"properties":{"error":{"type":"string","minLength":1,"description":"仅作展示，不匹配文案分支"}}},
+      "Pin":{"type":"string","pattern":"^[12]:[0-9a-f]{64}:[0-9a-f]{64}$","description":"模型:数值指纹:终局原始字节 SHA-256"},
+      "Id":{"type":"string","pattern":"^[0-9]+$","description":"定义 ID，不是实物序号"},
+      "EnemyKey":{"type":"string","pattern":"^e[1-9][0-9]*$","description":"节点内敌方实例，非变体 ID"},
+      "Index":{"type":"integer","minimum":0,"description":"从 0 开始"},
+      "Side":{"type":"integer","minimum":0,"maximum":2,"description":"原关卡侧别，从 0 开始，非返回数组下标"},
+      "Floor":{"type":"integer","minimum":1,"maximum":30},
+      "Mode":{"type":"string","enum":["maze","story","boss"]},
+      "Scope":{"type":"string","enum":["both","triple","upper","lower","third","single"],"default":"both"},
+      "Goal":{"type":"string","enum":["clear","stars","zero","bonus"],"default":"clear","description":"zero 仅混沌，bonus 仅 triple，single 不判 stars"},
+      "Seed":{"type":"integer","minimum":0,"maximum":2147483647,"default":7},
+      "Turbulence":{"type":"integer","minimum":0,"maximum":10000000,"default":0,"description":"1037 每段伤害点数"},
+      "Rank":{"type":"integer","minimum":0,"maximum":6},
+      "Element":{"type":"string","enum":["Wind","Physical","Fire","Ice","Thunder","Imaginary","Quantum"]},
+      "Strings":{"type":"array","items":{"type":"string"}},
+      "Ids":{"type":"array","items":{"$ref":"#/components/schemas/Id"}},
+      "Command":{"type":"string","pattern":"^(wait|[0-9]+:(basic|skill|ult):(e[1-9][0-9]*|[0-9]+|\\*))$","description":"只原样使用当前 choices。wait 为留大，* 为全体。自动事件不入轴。"},
+      "Line":{"type":"array","maxItems":640,"items":{"$ref":"#/components/schemas/Command"}},
+      "Eta":{"type":["number","null"],"description":"剩余 AV，2 位小数；阵亡或无行动时钟为 null"},
+      "OptionsRequest":{"oneOf":[{"type":"object","maxProperties":0},{"$ref":"#/components/schemas/TargetQuery"}]},
+      "TargetQuery":{"type":"object","required":["pin","period","floor"],"properties":{"pin":{"type":"string","description":"从 Options 原样提交；有效格式见 Pin，过期或不匹配为 422"},"period":{"oneOf":[{"$ref":"#/components/schemas/Id"},{"type":"integer"}]},"floor":{"$ref":"#/components/schemas/Floor"},"seed":{"$ref":"#/components/schemas/Seed"},"turbulence":{"$ref":"#/components/schemas/Turbulence"},"blessings":{"type":"object","properties":{"0":{"type":"string"},"1":{"type":"string"},"2":{"type":"string"}},"additionalProperties":false}}},
+      "OptionsResponse":{"oneOf":[{"$ref":"#/components/schemas/Options"},{"$ref":"#/components/schemas/Targets"}]},
+      "Targets":{"type":"object","required":["targets"],"properties":{"targets":{"type":"array","items":{"$ref":"#/components/schemas/Target"}}}},
+      "Target":{"type":"object","required":["side","wave","target","name","hp"],"properties":{"side":{"$ref":"#/components/schemas/Side"},"wave":{"$ref":"#/components/schemas/Index"},"target":{"$ref":"#/components/schemas/Index"},"name":{"type":"string"},"hp":{"type":"integer","description":"各阶段总 HP"}}},
+      "Period":{"type":"object","required":["id","name","mode","start","end","live","floors","starFloors"],"properties":{"id":{"$ref":"#/components/schemas/Id"},"name":{"type":"string"},"mode":{"$ref":"#/components/schemas/Mode"},"start":{"type":["string","null"],"description":"UTC+8，可能缺日期"},"end":{"type":["string","null"]},"live":{"type":"boolean","description":"动态展示，不作为数值基准"},"floors":{"type":"array","items":{"$ref":"#/components/schemas/Floor"}},"starFloors":{"type":"array","items":{"$ref":"#/components/schemas/Floor"}}}},
+      "Options":{"type":"object","required":["pin","legacyPin","version","periods","defaults","starTeams","modes","blessings","roster"],"properties":{
+        "pin":{"$ref":"#/components/schemas/Pin"},"legacyPin":{"$ref":"#/components/schemas/Pin"},"version":{"type":"string","description":"终局档案版本"},"periods":{"type":"array","items":{"$ref":"#/components/schemas/Period"}},
+        "defaults":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/components/schemas/Ids"}},"starTeams":{"type":"array","minItems":3,"maxItems":3,"items":{"$ref":"#/components/schemas/Ids"}},
+        "modes":{"type":"object","required":["maze","story","boss"],"properties":{"maze":{"type":"string"},"story":{"type":"string"},"boss":{"type":"string"}}},
+        "blessings":{"type":"object","additionalProperties":{"type":"array","items":{"$ref":"#/components/schemas/Strings"}},"description":"分期 → 侧别 → 增益名"},
+        "roster":{"type":"object","additionalProperties":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/components/schemas/PublicUnit"}},"description":"当前模型角色 ID → 按 variant 排列的合成配装"}
+      }},
+      "Pick":{"type":"object","required":["id"],"properties":{"id":{"$ref":"#/components/schemas/Id"},"variant":{"type":"integer","enum":[0,1],"default":0}}},
+      "RunRequest":{"allOf":[{"$ref":"#/components/schemas/TargetQuery"},{"type":"object","required":["teams"],"properties":{
+        "scope":{"$ref":"#/components/schemas/Scope"},"goal":{"$ref":"#/components/schemas/Goal"},"side":{"$ref":"#/components/schemas/Side"},"wave":{"$ref":"#/components/schemas/Index"},"target":{"$ref":"#/components/schemas/Index"},
+        "teams":{"type":"array","minItems":1,"maxItems":3,"description":"每节点一队，不跨队重复用人；defaults 中的字符串需转成 Pick","items":{"type":"array","minItems":1,"maxItems":4,"items":{"$ref":"#/components/schemas/Pick"}}},
+        "lines":{"type":"array","minItems":1,"maxItems":3,"items":{"$ref":"#/components/schemas/Line"},"description":"和 teams 等长；省略即各队空轴"},
+        "pool":{"type":"array","maxItems":15,"uniqueItems":true,"items":{"$ref":"#/components/schemas/Id"},"description":"默认模型全池；模型 1 限历史 14 人"},
+        "equipment":{"type":"string","enum":["example"],"default":"example","description":"库存请求不在 G1"},"countBy":{"type":"string","enum":["item","copy"],"default":"item"},
+        "eidolons":{"type":"object","additionalProperties":{"$ref":"#/components/schemas/Rank"},"description":"角色 ID → 星魂；模型 1 不支持非空映射"}
+      }}]},
+      "InspectRequest":{"allOf":[{"$ref":"#/components/schemas/RunRequest"},{"type":"object","required":["lines","edit"],"properties":{"edit":{"type":"object","required":["node","index"],"properties":{"mode":{"type":"string","enum":["inspect"],"default":"inspect"},"node":{"type":"integer","minimum":0,"maximum":2,"description":"lines 数组下标"},"index":{"type":"integer","minimum":0,"maximum":639,"description":"已提交指令下标，非日志 step"}}}}}]},
+      "Levels":{"type":"object","required":["basic","skill","ult","talent"],"properties":{"basic":{"type":"integer"},"skill":{"type":"integer"},"ult":{"type":"integer"},"talent":{"type":"integer"}}},
+      "Coverage":{"type":["object","null"],"description":"模型 1 为 null","required":["levels","sets","cone","missing"],"properties":{"levels":{"$ref":"#/components/schemas/Levels"},"sets":{"$ref":"#/components/schemas/Strings"},"cone":{"type":"string"},"missing":{"$ref":"#/components/schemas/Strings"}}},
+      "Cone":{"type":["object","null"],"required":["id"],"properties":{"id":{"$ref":"#/components/schemas/Id"},"level":{"type":"integer","minimum":1,"maximum":80},"ascension":{"type":["integer","null"],"minimum":0,"maximum":6},"rank":{"type":"integer","minimum":1,"maximum":5}}},
+      "Relic":{"type":"object","required":["id","main","level","subs"],"properties":{"id":{"$ref":"#/components/schemas/Id"},"main":{"type":"integer"},"level":{"type":"integer"},"subs":{"type":"array","maxItems":4,"items":{"type":"object","required":["id","count","step"],"properties":{"id":{"type":"integer"},"count":{"type":"integer"},"step":{"type":"integer","description":"词条档位增量和，非行动步"}}}}}},
+      "Stats":{"type":"object","required":["atk","spd","crit_rate","crit_dmg"],"properties":{"atk":{"type":"number"},"spd":{"type":"number","description":"行动距离/AV"},"crit_rate":{"type":"number","description":"小数比例"},"crit_dmg":{"type":"number","description":"小数比例"}}},
+      "PublicUnit":{"allOf":[{"$ref":"#/components/schemas/Stats"},{"type":"object","required":["id","name","element","role","coverage","eidolon","cone","coneId","rank","gold","characterGold","coneGold","loadout","relics","source","hp","def","energy_cap","warnings"],"properties":{
+        "id":{"$ref":"#/components/schemas/Id"},"name":{"type":"string"},"element":{"$ref":"#/components/schemas/Element"},"role":{"type":"string","enum":["输出","治疗","群攻","辅助"]},"coverage":{"$ref":"#/components/schemas/Coverage"},"eidolon":{"$ref":"#/components/schemas/Rank"},
+        "cone":{"type":"string"},"coneId":{"type":["string","null"]},"rank":{"type":"integer","minimum":0,"maximum":5,"description":"光锥叠影；无光锥为 0"},"gold":{"type":"integer"},"characterGold":{"type":"integer"},"coneGold":{"type":"integer"},
+        "loadout":{"type":"object","required":["cone","relics"],"properties":{"cone":{"$ref":"#/components/schemas/Cone"},"relics":{"type":"array","maxItems":6,"items":{"$ref":"#/components/schemas/Relic"}}}},"relics":{"type":"integer","description":"件数"},"source":{"type":"string","enum":["合成","库存"]},"hp":{"type":"number","description":"面板生命，战斗中为上限；不是 current"},"def":{"type":"number"},"energy_cap":{"type":"number"},"warnings":{"$ref":"#/components/schemas/Strings"}
+      }}]},
+      "ResourceInfo":{"type":["object","null"],"required":["key","label","value","cap"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"value":{"type":"integer"},"cap":{"type":"integer"},"summon":{"type":"object","required":["name","speed","eta"],"properties":{"name":{"type":"string"},"speed":{"type":"number"},"eta":{"$ref":"#/components/schemas/Eta"}}}}},
+      "ResourceChange":{"type":"object","required":["actor","key","label","event","before","after","cap","overflow","av"],"properties":{"actor":{"$ref":"#/components/schemas/Id"},"key":{"type":"string"},"label":{"type":"string"},"event":{"type":"string","enum":["skill","ult","targets","decay","sword_proc","breaks","release","follow","summon_end"]},"before":{"type":"integer"},"after":{"type":"integer"},"cap":{"type":"integer"},"overflow":{"type":"integer","minimum":0},"av":{"type":"number","description":"节点 AV，3 位小数"}}},
+      "Effect":{"type":"object","required":["key","label","source","cause","value","unit","turns","trigger"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"source":{"type":"string"},"cause":{"type":"string"},"value":{"type":"number","description":"模型值，非有效伤害"},"unit":{"type":"string","enum":["flat","ratio"]},"turns":{"type":"integer","description":"剩余回合"},"trigger":{"type":"string","enum":["stat","ally_start","enemy_start"]}}},
+      "EffectChange":{"allOf":[{"$ref":"#/components/schemas/Effect"},{"type":"object","required":["kind","target"],"properties":{"kind":{"type":"string","enum":["apply","refresh","extend","transfer","tick","expire","trigger","remove","phase","depart"]},"target":{"type":"string"},"previous":{"type":"integer","description":"变化前回合数"}}}]},
+      "PartyMember":{"allOf":[{"$ref":"#/components/schemas/PublicUnit"},{"type":"object","required":["energy","current","eta","fx","effects","effective","damage","healing"],"description":"resource、charge、summon、cardStacks、resourceInfo 仅模型 2。当前 HP/能量/伤害/治疗投影保留 2 位小数。","properties":{
+        "resource":{"type":"integer"},"charge":{"type":"integer"},"summon":{"type":"number","description":"剩余行动距离，不是 AV"},"cardStacks":{"type":"integer"},"resourceInfo":{"$ref":"#/components/schemas/ResourceInfo"},"energy":{"type":"number"},"current":{"type":"number"},"eta":{"$ref":"#/components/schemas/Eta"},"fx":{"$ref":"#/components/schemas/Strings"},"effects":{"type":"array","items":{"$ref":"#/components/schemas/Effect"}},"effective":{"$ref":"#/components/schemas/Stats"},"damage":{"type":"number"},"healing":{"type":"number"}
+      }}]},
+      "InspectEnemy":{"type":"object","required":["key","name","hp","tough","phase","fx"],"properties":{"key":{"$ref":"#/components/schemas/EnemyKey"},"name":{"type":"string"},"hp":{"type":"number"},"tough":{"type":"number"},"phase":{"type":"integer","minimum":1},"fx":{"$ref":"#/components/schemas/Strings"}}},
+      "Enemy":{"allOf":[{"$ref":"#/components/schemas/InspectEnemy"},{"type":"object","required":["id","maximum","phases","level","weak","maxTough","effects","eta","core"],"properties":{"id":{"type":"integer","description":"变体 ID，非 key"},"maximum":{"type":"number","description":"当前阶段最大 HP"},"phases":{"type":"integer"},"level":{"type":"integer"},"weak":{"type":"array","items":{"type":"string","description":"档案原值"}},"maxTough":{"type":"number"},"effects":{"type":"array","items":{"$ref":"#/components/schemas/Effect"}},"eta":{"$ref":"#/components/schemas/Eta"},"core":{"type":"boolean"}}}]},
+      "LogEntry":{"type":"object","required":["av","wave","kind","text","amount","step","sp"],"properties":{
+        "av":{"type":"number","description":"节点 AV，3 位小数"},"wave":{"type":"integer","minimum":1},"kind":{"type":"string","enum":["wave","phase","link","dot","field","recover","enemy","heal","break","follow","wait","basic","skill","ult"]},
+        "text":{"type":"string"},"amount":{"type":"number","description":"按事件投影，2 位小数"},"step":{"type":"integer","minimum":0,"description":"已执行指令数，0 表示开局"},"sp":{"type":"integer"},
+        "actor":{"type":"string"},"monster":{"type":"integer","description":"enemy 事件的变体 ID，actor 是实例 key"},"name":{"type":"string"},"targets":{"$ref":"#/components/schemas/Strings"},"hits":{"type":"object","additionalProperties":{"type":"number"},"description":"按敌方实例 key 汇总，2 位小数"}
+      }},
+      "State":{"type":"object","required":["outcome","side","av","cycles","damage","progress","score","kills","breaks","fallen","gold","party","enemies","active","sp","ready","choices","wave","waves","waveAv","reserve","blessing","jokes","extraSpirit","stacks","log","commands"],"properties":{
+        "outcome":{"type":"string","enum":["playing","win","loss","timeout","exhausted"]},"side":{"$ref":"#/components/schemas/Side"},"av":{"type":"number","description":"节点 AV，4 位小数"},"cycles":{"type":"integer","description":"消耗轮数"},"damage":{"type":"number","description":"累计伤害，2 位小数"},"progress":{"type":"number","description":"进度小数，8 位"},"score":{"type":["integer","null"]},"kills":{"type":"integer"},"breaks":{"type":"integer"},"fallen":{"type":"integer"},"gold":{"type":"integer"},
+        "party":{"type":"array","minItems":1,"maxItems":4,"items":{"$ref":"#/components/schemas/PartyMember"}},"enemies":{"type":"array","maxItems":5,"items":{"$ref":"#/components/schemas/Enemy"}},"active":{"type":["string","null"],"description":"当前普通行动人，可无"},"sp":{"type":"integer","description":"共享战技点；本版未承诺 spCap 字段"},"ready":{"$ref":"#/components/schemas/Ids"},"choices":{"type":"array","items":{"$ref":"#/components/schemas/Command"}},
+        "wave":{"type":"integer","minimum":1},"waves":{"type":"integer"},"waveAv":{"type":"number","description":"波次 AV，3 位小数"},"reserve":{"type":"integer"},"blessing":{"type":"string"},"jokes":{"type":"integer"},"extraSpirit":{"type":"integer"},"stacks":{"type":"integer"},"log":{"type":"array","items":{"$ref":"#/components/schemas/LogEntry"}},"commands":{"$ref":"#/components/schemas/Line"}
+      }},
+      "Stage":{"type":"object","required":["model","period","mode","name","floor","scope","goal","rounds","limit","thresholds","bonus","star","hasThird","totalNodes","env","seed","turbulence"],"properties":{
+        "model":{"type":"integer","enum":[1,2]},"period":{"$ref":"#/components/schemas/Id"},"mode":{"$ref":"#/components/schemas/Mode"},"name":{"type":"string"},"floor":{"$ref":"#/components/schemas/Floor"},"scope":{"$ref":"#/components/schemas/Scope"},"goal":{"$ref":"#/components/schemas/Goal"},"rounds":{"type":"integer"},"limit":{"type":"integer","description":"混沌满星可消耗轮数"},"thresholds":{"type":"array","items":{"type":"integer"},"description":"剩余轮数或分数"},"bonus":{"type":["integer","null"]},"star":{"type":"boolean"},"hasThird":{"type":"boolean"},"totalNodes":{"type":"integer","enum":[2,3]},"env":{"type":"string"},"seed":{"$ref":"#/components/schemas/Seed"},"turbulence":{"$ref":"#/components/schemas/Turbulence"}
+      }},
+      "Result":{"type":"object","required":["complete","passed","gold","cycles","fallen","score","av","rule","full","progress"],"properties":{"complete":{"type":"boolean"},"passed":{"type":"boolean","description":"按所选目标判定，非已复算标记"},"gold":{"type":"integer"},"cycles":{"type":"integer"},"fallen":{"type":"integer"},"score":{"type":"integer"},"av":{"type":"number","description":"各节点合计 AV，3 位小数"},"rule":{"type":"string"},"full":{"type":"boolean","description":"整关范围，非通关"},"progress":{"type":"number","description":"平均进度小数，6 位"}}},
+      "RunResponse":{"type":"object","required":["stage","states","result"],"properties":{"stage":{"$ref":"#/components/schemas/Stage"},"states":{"type":"array","minItems":1,"maxItems":3,"items":{"$ref":"#/components/schemas/State"}},"result":{"$ref":"#/components/schemas/Result"}}},
+      "InspectMember":{"type":"object","required":["id","name","hp","energy","fx","effective","resourceInfo"],"properties":{"id":{"$ref":"#/components/schemas/Id"},"name":{"type":"string"},"hp":{"type":"number","description":"当前生命，非上限"},"energy":{"type":"number"},"fx":{"$ref":"#/components/schemas/Strings"},"effective":{"$ref":"#/components/schemas/Stats"},"resourceInfo":{"$ref":"#/components/schemas/ResourceInfo"}}},
+      "InspectSnapshot":{"type":"object","required":["av","sp","wave","cycles","party","enemies"],"description":"AV 保留 3 位；当前生命、能量和韧性保留 2 位。","properties":{"av":{"type":"number"},"sp":{"type":"integer"},"wave":{"type":"integer","minimum":1},"cycles":{"type":"integer"},"party":{"type":"array","minItems":1,"maxItems":4,"items":{"$ref":"#/components/schemas/InspectMember"}},"enemies":{"type":"array","maxItems":5,"items":{"$ref":"#/components/schemas/InspectEnemy"}}}},
+      "InspectResponse":{"type":"object","required":["before","after","effects","resourceChanges","damage","choices"],"properties":{"before":{"$ref":"#/components/schemas/InspectSnapshot"},"after":{"$ref":"#/components/schemas/InspectSnapshot"},"effects":{"type":"array","items":{"$ref":"#/components/schemas/EffectChange"}},"resourceChanges":{"type":"array","description":"事件原序，禁止合并净变化","items":{"$ref":"#/components/schemas/ResourceChange"}},"damage":{"type":"number","description":"该步累计伤害差，2 位小数"},"choices":{"type":"array","items":{"type":"object","required":["command","label"],"properties":{"command":{"$ref":"#/components/schemas/Command"},"label":{"type":"string"}}}}}}
+    }
+  }
+}

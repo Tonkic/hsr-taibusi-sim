@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.vite/
+*.local
+# Local-only official wiki reference images, never bundled or committed.
+/dev/relics.local/

@@ -1,0 +1,95 @@
+---
+description: "Python 命令行示例、多段攻击实验、逐项校准、场景配置与模型边界。"
+kind: guide
+relations:
+  related: [legacy/manual.mdx, runtime/legacy.mdx]
+---
+
+# 旧版命令行与合成校准
+
+> Python 命令仅适用于[历史副本](../runtime/legacy.mdx#恢复历史基线)。当前版本请用 [Rust 单靶校验](../guide/setup.mdx#运行单靶算例)。
+
+[旧版操作](manual.mdx) · [安装与数据准备](../guide/setup.mdx) · [故障排除](../guide/troubleshooting.mdx)
+
+## 命令行示例
+
+在项目根目录打开 PowerShell。以下命令使用 Python 3.11 或更高版本的标准库和已准备好的本地数据。
+
+```powershell
+python -m hsr_sim check
+python -m hsr_sim panel 1002 --level 80
+python -m hsr_sim run examples\duo.json
+python -m hsr_sim run examples\duo.json --runs 100 --seed 7
+New-Item -ItemType Directory -Force runs | Out-Null
+python -m hsr_sim run examples\duo.json --save runs\demo.json
+python -m hsr_sim verify runs\demo.json
+python -m hsr_sim calibrate examples\duo.json examples\duo.synthetic.json
+python -m unittest discover -s tests -v
+```
+
+`--save` 只新建文件。重复执行请换文件名。`--json` 输出含乘区的完整单次轨迹。`verify` 使用当前引擎和本地快照重算内嵌算例，逐事件比较；不等于实机校验。`--runs N` 依次使用 seed 到 seed+N−1，统计有效伤害（不含溢出），不是独立战斗胜率预测。比较两套配装时，复制示例，只改一项装备，使用同一组种子。同一随机流在行动分支变化后可能错位。
+
+基线（Python 3.12，示例 seed=7）：550 AV，丹恒 7 次正常行动、娜塔莎 5 次，72 条事件，有效伤害 52632.36，靶剩余 7367.64 HP，`timeout` 表示战斗到达指定 AV 上限，不是程序卡死。示例是合成输入，不是玩家库存或官方关卡。
+
+## 多段攻击实验
+
+```powershell
+python -m hsr_sim run examples\multihit.json
+python -m hsr_sim calibrate examples\multihit.json examples\multihit.synthetic.json
+```
+
+三段场景 <CodeRef path="examples/multihit.json" /> 是为观察击破顺序设计的合成实验，不代表实机段数。seed 15 下，战技三段伤害依次为 159.95、239.93（暴击）、355.45。第二段打空韧性，队列先结算 2119.25 击破伤害，再计算第三段。四项可用合成观测 <CodeRef path="examples/multihit.synthetic.json" />核对。
+
+在 `team` 的单个角色中配置 `hits`，例如 `"hits": {"skill": [{"weight": 1, "toughness": 5}, {"weight": 1, "toughness": 5}, {"weight": 2, "toughness": 10}]}`。
+
+- 每个攻击动作可设 1–32 段。丹恒支持 `basic`、`skill`、`ult`，娜塔莎仅支持 `basic`。未指定的动作仍按单段处理，保留原日志格式。缺战技点回退普攻时使用普攻分段。
+- 每段 `weight` 为 1–10000 的整数，倍率按权重占比分配。`toughness` 是非负整数削韧量，各段之和必须等于该动作的总量（普攻 10、战技 20、终结技 30），非弱点不削韧。
+- 各段共享 AV，独立判暴击，按段前韧性计算减伤。击破立即插在触发段之后；目标死亡则取消剩余段，不再消耗对应随机数。战技点和回能按整次动作结算。丹恒战技任一段暴击且目标存活时，整次攻击结束后只尝试一次减速。分段会改变后续随机序列。
+- 多段直伤和击破事件记录 `hit`（从 1 开始）与 `hit_count`（计划段数）。校准多段 `damage` 必须填 `hit`，例如 `"occurrence": 2, "hit": 3` 表示同一角色第二次施放该动作的第三段。提前击杀导致未执行的段记为 `missing`。`break` 仍按击破次数定位，报告附触发段号。
+
+## 逐项校准
+
+`calibrate 场景.json 观测.json` 按场景中的种子运行一次，输出 JSON 误差报告，不会自动改参数。观测示例 <CodeRef path="examples/duo.synthetic.json" /> 是把模拟结果取整到指定小数位的 **合成回归数据**。预期 `passed: 6`、`failed: 0`，不代表实机测量结果。
+
+实测时另存场景和观测文件，固定装备、技能等级、敌方等级与抗性。用 `source: "measured"`，在 `reference` 记录版本、录像标识和时间点；不要混入 `synthetic` 数据。先对齐面板和行动顺序，再核对伤害。每条 `checks` 填字符串 `actor`、`kind`、`field`、观测值 `observed` 和同单位的绝对容差 `tolerance`。
+
+| `kind` | 额外定位条件 | `field` |
+|---|---|---|
+| `panel` | 无，读取带装初始面板 | `hp`、`atk`、`def`、`spd`、`crit_rate`、`crit_dmg`（比例用小数） |
+| `cast` | `action` 为 `basic`、`skill` 或 `ult` | `av` |
+| `damage` | `action` 同上，多段时指定 `hit`，另须核对 `crit` 布尔值 | `amount` 或 `av` |
+| `break`、`dot` | 无 | `amount` 或 `av` |
+| `heal`、`regen`、`incoming` | `target` 为目标 ID 字符串；受击时 `actor` 为 `enemy` | `amount` 或 `av` |
+
+除 `panel` 外都要填 `occurrence`，从 1 开始数符合定位条件的事件。先定位再检查暴击，不跳到后一次暴击。`heal` 按施治者和目标计次，不区分战技与终结技。`amount` 是实际扣除或恢复的 HP，溢出时不能直接拿未截断的显示值对照。
+
+报告含种子、场景和数据快照指纹、面板警告及从 0 开始的 `event_index`。`delta` = 模拟值 − 观测值，`absolute_error` 不超过容差即通过；`relative_error` 为绝对误差除以观测值，分母为零时为 `null`。退出码 0 表示全部通过；1 表示存在超差 `out_of_tolerance`、事件或角色缺失 `missing`、暴击不符 `crit_mismatch`，仍输出完整报告；2 表示参数或输入错误。
+
+## 配置说明
+
+- 参考 `examples/duo.json` <CodeRef path="examples/duo.json" />。`team` 顺序也用于同刻行动与终结技优先级。`energy` 初始能量，`sp` 共享战技点，`av` 含边界。丹恒按 `rotation` 循环 `basic`/`skill`，缺点回退普攻；娜塔莎按 `heal_at` 判断最低血量比例，忽略 rotation。满能后在开局或行动结束时插入终结技，奶妈全队满血时暂留。`levels` 字段可覆盖 `basic:6, skill:10, ult:10, talent:10`。
+- `id` 用数据表 ID，不用姓名。角色/光锥默认 80 级，突破交界默认选较低阶，可显式给 `ascension`（0–6）；光锥 `rank` 为叠影（1–5）。角色实际参战目前只支持 80 级。`panel` 命令输出裸面板；带装面板在 `run --json` 的 `team.<id>.panel`。
+- 遗器 `id` 关联 `data/relics.json`，按 `main_affix_id` 查主词条组，`main` 是组内编号。主词条 = base + level × step。副词条按 `sub_affix_id` 查组，`subs[].count` 是该词条总出现次数，`step` 是所有档位增量之和；值 = base × count + step × 表内步长。允许省略副词条做对照实验，不保证合成输入是游戏中实际可掉落的完整组合。比例用小数，不提前按面板取整。
+- `enemy` 是一个可调试验靶。`attack` 是防御前单次伤害，按嘲讽权重选一人。`weakness` 用 `Wind`、`Physical` 等属性键；`res` 可单独设定，缺省弱点 0、其他 0.2。`toughness` 用普攻 10 的单位。`elite` 影响击破持续伤害，`effect_res` 影响减速，`hit_energy` 是受击基础回能。
+
+## 模型与边界
+
+| 层 | 已经计算 | 仍未覆盖 |
+|---|---|---|
+| 数据 | 安装增量后 101 个角色 ID、174 张光锥、806 个遗器模板、65 套；统一练度计入基础树满级固定属性 | 仅表示所锁定数据集，不等于当前实装人数或全角色可参战。星魂、条件行迹不自动生效；评分权重不直接改变战斗属性 |
+| 装备 | 主副词条；101/102 两件和四件、113/114 两件；锋镝和物穰的简化效果；静态模式可试装其余套装和光锥 | 严格模式下，其他套装达到门槛时报错，未实现光锥被动只算基础面板并带警告 |
+| 旧单靶回放 | 丹恒与娜塔莎的部分技能、逐段攻击、治疗、击破与按策略自动施放终结技 | 不是手动战斗。旧场景与 schema-1 语义保留 |
+| 战术推演 | 模型 2：15 名简化角色，景元与神君、条件光锥和套装、部分星魂、追加攻击、换波补位、多条生命、三队分配与按金数搜轴 | 未覆盖全部角色、护盾、控制、超击破、首领脚本、所有触发和精确计分；模型 1 旧轴仍按原规则回放 |
+| 证据 | 固定种子、快照指纹、逐事件日志、单元测试和样例回归 | 未对照客户端录像；速度同刻优先级、减速判定次数、能量、击破与持续伤害顺序等均为可修订假设 |
+
+行动距离初始 10000，取最小 `剩余距离 / 速度` 推进，变速保留已走距离。直伤按攻击力 × 技能倍率 × 增伤 × 暴击 × 防御 × 抗性 × 韧性计算；防御区暂取 `(200+10×攻击方等级)/(200+10×攻击方等级+防守方防御)`，敌方防御默认 `200+10×等级`。本模型用击中前韧性判定 0.9 或 1，击破推迟 2500 距离，下一次敌方行动前先结算持续伤害再恢复韧性。所有假设可在历史副本的 `hsr_sim/battle.py` 和 `hsr_sim/kits.py` 核查。
+
+## 扩展顺序
+
+并行开发先读 旧版内部模块分工说明。每个模块只设一个写入会话；独立角色可先读取参数和编写测试，不能自行发布到编队或原生搜索。
+
+1. 用独立实测记录运行 `calibrate`，优先核对非暴击普攻、暴击、击破、治疗和行动 AV。当前仅有合成回归样例，尚需实测证据。
+2. 在单次攻击内的结算队列之外，建立状态来源、层数、到期时点与跨行动反应优先级。先覆盖护盾反击、拉条、受击回能的交互，再扩角色。
+3. 为推演补充敌人行动脚本、削韧、增益与模式计分证据，按角色、套装、光锥维护覆盖表；不将历史档案估值视为当期实测。
+
+见 [数据来源、重建与 GitHub 调研](../reference/sources.mdx)。

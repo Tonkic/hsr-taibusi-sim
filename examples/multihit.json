@@ -1,0 +1,19 @@
+{
+  "seed": 15, "av": 100, "sp": 3,
+  "team": [
+    {
+      "id": "1002", "rotation": ["skill"],
+      "hits": {
+        "skill": [
+          {"weight": 1, "toughness": 5},
+          {"weight": 1, "toughness": 5},
+          {"weight": 2, "toughness": 10}
+        ]
+      }
+    }
+  ],
+  "enemy": {
+    "hp": 100000, "level": 80, "attack": 100, "spd": 80,
+    "toughness": 10, "weakness": ["Wind"]
+  }
+}

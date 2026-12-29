@@ -1,0 +1,103 @@
+---
+description: "离线验收与恢复包：Windows 组装、冻结数据、契约与真实浏览器测试的证据范围。"
+kind: guide
+relations:
+  requires: [architecture.mdx]
+  related: [runtime/snapshots.mdx, runtime/workbench.mdx]
+code:
+  paths:
+    - crates/packaging/**
+    - crates/infrastructure/src/dist.rs
+    - crates/cli/tests/commands.rs
+    - tests-rust/package-browser.cjs
+    - tests-rust/baseline/**
+---
+
+# 太卜司 · Windows 本机验收与恢复
+
+仅需免编译的程序和网页时，使用[云端构建包](../guide/cloud.mdx)。它不含授权数据、出厂清单或恢复包。以下步骤用于另行组装可核验的本机交付包。
+
+本页提供构建和验收说明，不修改正式启动器或在用数据。`star-pack` 是开发侧组装工具；运行包只有两个 Rust 可执行文件、清单、白名单数据和（完整包）AI-F 的静态产物。不发布第三方数据、美术、账号信息或游戏文件。数据须由本机授权来源提供，发布前另行复核许可。
+
+## 从锁文件组装
+
+使用独立目标目录；`STAR_TEST_DATA` 必须是批准的数值和终局档案副本，**不要传现用目录**。缺少 Windows 构建缓存时先由构建端运行 `cargo fetch --locked --target x86_64-pc-windows-msvc`，运行端无需 Cargo。
+
+```powershell
+$env:CARGO_TARGET_DIR = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+$env:STAR_TEST_BIN = Join-Path $env:CARGO_TARGET_DIR release
+$env:STAR_OFFLINE = '1'
+$env:HSR_EXPORT_DIR = Join-Path $env:CARGO_TARGET_DIR empty
+cargo build -p star-pack -p star-cli -p star-server --locked --offline --release
+$pack = Join-Path $env:STAR_TEST_BIN star-pack.exe
+$out = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+# 后端验收包，不提供首页
+& $pack assemble $env:STAR_TEST_DATA $out --backend-only
+& $pack verify "$out\package"
+& $pack verify "$out\recovery"
+cargo test -p star-pack --offline --locked -- --include-ignored
+```
+
+完整包需另选尚不存在的输出目录，将 `--backend-only` 改为 `--dist <AI-F 已验收的 dist>`；验收测试传 `STAR_TEST_DIST`。清单记录契约、数值、终局指纹、原始指针和文件 SHA-256。只复制 builtin、固定扩展、active、previous 和 `endgame/endgame.json`，不复制导出、运行缓存和开发工具。更早的其他 release 需用户单独保留。清单用于本地完整性复核，不是签名或防篡改信任根。
+
+## AI-F 阶段构建的隔离联调（不等于 F11 完成）
+
+先在已授权的本地隔离快照和新的输出目录中用 `--dist` 组装，按上文校验主包与恢复包。打包与服务共用静态文件白名单，单个 dist 文件 ≤32 MiB。以下 Node、Chrome、Playwright 和 Ajv 仅用于开发验收，不进运行包；需已有 AI-F 的开发依赖和契约验证环境。浏览器测试只对解包后的临时主包运行，服务从独立目录以空 PATH、离线开关和随机回环端口启动，退出即停止。`STAR_TEST_LIBRARY` 为新建文件，不覆盖已有文件。
+
+```powershell
+$env:STAR_TEST_DIST = (Resolve-Path frontend\dist).Path
+$env:STAR_TEST_LIBRARY = Join-Path $env:TEMP (([guid]::NewGuid().ToString()) + '.json')
+cargo test -p star-pack --locked --offline -- --include-ignored
+node tests-rust\package-browser.cjs "$out\package"
+node contracts\v1\build.cjs --check
+node tests-rust\check-contract.cjs
+```
+
+RC.2 图鉴使用已验证的本机表，`data/dossier-cache/` 中同源同版的 `版本.json`、`cones-版本.json` 和对应摘要 WebP 可选。`sky.webp`、`deck.webp`、`dossier-icons.webp` 仅查该目录的固定文件名。可选 `data/relic-cache/index.json` 按 AI-F 第六轮的 `MiHoYoSRWiki` 索引约定，对应 `{sha256}.png` 只从同目录取。图鉴图片上限 2 MiB；无缓存按文字降级。程序不查找前端开发目录、不因查看资料而下载。出厂包不包含这些缓存或攻略。
+
+## RC.3 · 本机可选攻略与战斗数据
+
+未导入攻略时 `/guides/list` 和 `/guides/apply` 返回 503，`/combat/data` 和已安装的推演模型可独立使用。`star-pack` 不打包攻略。仅对有权使用的本地静态 HTML 或其原始 `archive-data` JSON 执行以下命令，不能传 URL。选择安装目录外的新文件，保持出厂清单和恢复包不变。运行目录、数值版本和文件均由操作者控制；网页不接受路径。
+
+```powershell
+# 已设置 STAR_TEST_GUIDE_ARCHIVE 为已核验的本地文件、$out 为试装目录
+$env:STAR_GUIDE_FILE = Join-Path $env:TEMP (([guid]::NewGuid().ToString()) + '.json')
+$cli = Join-Path $out 'package\star-cli.exe'
+& $cli guides import $env:STAR_TEST_GUIDE_ARCHIVE $env:STAR_GUIDE_FILE
+if ($LASTEXITCODE) { throw '导入失败；不会覆盖已有文件' }
+(& $cli guides list | ConvertFrom-Json).counts
+# 保留 STAR_GUIDE_FILE，在同一环境启动试装服务。仅开发验收时附加以下命令：
+$env:STAR_TEST_GUIDE_HTTP = '1'
+node tests-rust\check-contract.cjs
+```
+
+开发验收沿用 `STAR_TEST_BIN`、`STAR_TEST_DATA` 及隔离导出目录。脚本只在新临时目录操作攻略副本，自动启动和终止回环进程。`STAR_TEST_GUIDE_ARCHIVE` 另供 CLI 集成测试；`STAR_GUIDE_FILE` 供全量攻略、并发和服务测试。活动快照不匹配时请核对数据与来源，不删校验、不自动切换。在浏览器以同源 POST 请求 `/lab/options`，`{}` 仍为旧默认，`{"model":3}` 才选择扩展。接口已提供不等于现有页面已接入。
+
+## 离线验收
+
+将 `package` 复制到无 Python/Node 的 Windows 测试环境，断开网络，保留回环。清除 `STAR_DATA_DIR`、`STAR_DIST_DIR` 覆盖，从另一空目录运行。初验保持 `STAR_OFFLINE=1`（禁用同步），设置 `STAR_PORT=18765` 或 `0`（自动分配），不要占用正式端口。无覆盖时完整包默认 `127.0.0.1:8765`，后端包为 `127.0.0.1:18765`。启动 `star-server.exe`，按 stderr 给出的地址访问；Ctrl+C 关闭。`star-cli.exe check`、`data status`、`run 场景.json --save 新回放.json --json`、`verify 回放.json` 均独立运行。完整包还要由 AI-F 复验浏览器操作、采纳/撤销和资源占用。空 PATH 子进程测试不是干净操作系统或物理断网证明。
+
+## 恢复
+
+- 保留 `recovery` 原件不运行。首次运行前用 `star-pack verify` 核对两目录。清单用于出厂状态；手动切换、缓存和更新会使在用目录有意偏离清单。
+- 仅数值切换需要回退：先停写，查看 `star-cli data status` 中 `previous`，确认目标后手动执行一次 `star-cli data rollback`。若响应丢失先查状态，不重试。遗锁需人工确认无并发写入，不自动删除。
+- 包或档案损坏：停止验收服务，保留故障目录，校验恢复原件，复制它到一个新目录，再从新目录启动并检查 pin、回放。`recovery` 是组装时的 Rust 基线，不是旧程序备份。旧程序需单独[恢复历史基线](legacy.mdx#恢复历史基线)。
+
+## 验收范围与证据
+
+`star-pack` 用于组装和核验，不是用户启动程序。仅后端包没有首页；完整包要额外提供已验收的 `dist`。不要把后端包根路径的 404 当成 API 故障。
+
+### 选择验证层次
+
+1. **单元与契约**：工作区默认测试不含所有忽略用例。契约样例能发现结构偏差，不能证明运行包能启动。
+2. **冻结数据**：`STAR_TEST_DATA` 要求匹配固定指纹的隔离数据。`STAR_TEST_BIN` 指向独立构建目录。不要拿现用数据做切换验证。
+3. **交付包**：用新的输出目录组装，核验 `package` 和 `recovery`，保留恢复原件。若要验网页，还需匹配的构建产物和浏览器。
+4. **真实环境**：空 PATH 子进程能发现部分隐式依赖，但不等于干净 Windows 或物理断网。报告应写明实际执行层次。
+
+环境变量见[开发与测试](../guide/development.mdx#环境变量)。
+
+<CodeRef path="crates/packaging/src/main.rs" />
+<CodeRef path="crates/packaging/tests/offline.rs" />
+<CodeRef path="tests-rust/package-browser.cjs" />
+
+打包和静态服务共用 `crates/infrastructure/src/dist.rs` 的允许列表。文件在前端开发服务器上可读，不等于它能进包。CLI 外部进程与攻略导入的独立验收见 `crates/cli/tests/commands.rs`。

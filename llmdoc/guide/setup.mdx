@@ -1,0 +1,133 @@
+---
+description: "首次安装与数据准备：从源码、模拟模式或完整运行包启动并核对合成基线。"
+kind: guide
+relations:
+  related: [runtime/snapshots.mdx]
+---
+
+# 首次安装：准备数据并完成第一次演练
+
+[文档首页](../start.mdx) · [选择版本](../runtime/workbench.mdx#功能对照) · [故障排除](troubleshooting.mdx)
+
+先按手头的文件选择一条路径。除运行包外，以下步骤适用于 Windows 源码工作区。
+
+| 你手头有什么 | 下一步 | 怎么确认成功 |
+| --- | --- | --- |
+| 已解压的完整包 | [使用运行包](#使用运行包) | 浏览器能打开终端打印的地址 |
+| 只有源码，没有战斗数据 | [只预览界面](#只预览界面) | 页头显示 **模拟模式** |
+| 源码和完整数值、关卡数据 | [启动新版工作台](#启动新版工作台) | 页头显示 **本机 Rust**，可以执行一步操作 |
+| 基础数据，想先复核单靶算例 | [运行单靶算例](#运行单靶算例) | 示例返回 72 条事件 |
+| 不想本地编译或只有浏览器 | [使用云端构建或预览](cloud.mdx) | 区分模拟样例与真实数据 |
+
+## 检查环境
+
+首次安装时，在包含 `Cargo.toml` 的项目根目录打开 PowerShell。按任务准备工具，不必全部安装。
+
+| 任务 | 要求 |
+| --- | --- |
+| 下载预编译包 | Windows 和浏览器；推演另需授权数据，不需要 Python、Node 或 Cargo |
+| 新版 Rust 服务或命令行 | Rust/Cargo、本机链接器；运行编译产物不需要 Python |
+| 新版前端开发 | 前端清单 <CodeRef path="frontend/package.json" />指定 Node.js 22.18 或更高版本、npm 和浏览器 |
+
+首次构建和 `npm.cmd ci` 可能下载依赖。Cargo 缓存齐全时可为构建命令添加 `--offline`。依赖下载、数据同步与本机演算是三件不同的事。
+
+## 准备数值与终局档案
+
+**先判断你有什么数据。** `snapshot.json` 只记录输入、输出和摘要。公开源码不包含数据目录。`check` 只做校验，不会补齐缺表。
+
+- **已有完整数据**：用 `STAR_DATA_DIR` 指向授权副本的根目录，不要指向单张表或 `releases/` 本身。
+- **只有基础来源**：按下方步骤重建。需要与清单匹配的 PlaySage 源目录，以及锁定的补充表缓存或网络访问权限。
+- **没有来源或缓存**：请向数据维护者获取授权副本或先使用模拟模式。示例 JSON 不能替代数值表。
+
+### 从基础来源重建
+
+仅在新工作区操作。已存在 `current.json`、活动版本或完整数据时，不要按此流程覆盖。需要升级时改用[更新与撤回](../runtime/snapshots.mdx#更新与撤回)。
+
+1. 在根目录执行以下命令，输入本机来源目录。输出写入新的暂存目录。
+
+   ```powershell
+   $source = (Resolve-Path -LiteralPath (Read-Host 'PlaySage 项目根目录')).Path
+   $stage = Join-Path $env:TEMP ('star-data-' + [guid]::NewGuid())
+   cargo run --release --locked -p star-cli -- data import $source --output $stage
+   if ($LASTEXITCODE -ne 0) { throw '重建失败，请检查来源和缓存' }
+   ```
+
+2. 请向数据维护者获取可信的基础清单摘要。摘要不同就停止，不要替换现用数据。
+
+   ```powershell
+   $expected = Read-Host '可信基础清单的 SHA-256'
+   $actual = (Get-FileHash (Join-Path $stage 'snapshot.json') -ErrorAction Stop).Hash
+   if ($actual -ne $expected) { throw '快照不匹配' }
+   ```
+
+3. 执行 `$env:STAR_DATA_DIR = $stage`，直接使用暂存目录，不要覆盖已有文件。
+4. 如需图鉴增量，按[图鉴增量与离线库存](../reference/sources.mdx#图鉴增量与离线库存)安装到相同的数据目录。基础表可先用于单靶校验。
+5. 运行对应的 `check`。确认输出包含版本、数据来源和各表计数。基础快照不等于某个已发布的活动版本。
+
+离线重建可在第 1 步追加 `--cache` 和原始缓存目录。具体文件名与来源见[重建说明](../reference/sources.mdx#重建)。不要把缓存目录当作生成后的数据目录。
+
+### 准备交互战斗
+
+交互战斗还需要数据根目录下的 `endgame/endgame.json` 和可用的角色配装数据。**单靶校验通过不代表终局可用。**
+
+- 已有授权档案时，保留 `endgame/` 子目录结构。使用活动版本时，还需保留 `current.json` 和它引用的 `releases/<指纹>/` 数据。
+- 如需同步，先向数据维护者确认档案来源。不要把零散的图片缓存当作可用的终局档案。
+- 新版开发环境建议使用完整隔离副本。不要把库存、导出文件或个人图片混入测试数据。
+
+## 运行单靶算例
+
+1. 从仓库根目录运行以下示例。
+
+   ```powershell
+   cargo run --release --locked -p star-cli -- check
+   if ($LASTEXITCODE) { throw '请检查 STAR_DATA_DIR' }
+   cargo run --release --locked -p star-cli -- run examples\duo.json --json
+   ```
+
+2. 核对合成基线：种子 7，550 行动值，72 条事件，有效伤害约 52632.36。`timeout` 是到达行动值上限，不是程序卡死。
+
+## 启动新版工作台
+
+**免编译**：按[下载构建包](cloud.mdx#下载免编译的-windows-包)操作。已有源码和构建依赖时，先执行 `npm.cmd ci --prefix frontend` 和 `npm.cmd --prefix frontend run build`，再运行 `.\start-viewer.cmd` <CodeRef path="start-viewer.cmd" />。脚本默认打开 8765，优先使用 `bin/` 中的程序；没有预编译文件时由 Cargo 编译服务。
+
+开发模式需要两个终端。以下环境变量只影响设置它们的 PowerShell 会话和子进程。先确认 18765 和 15173 未被占用。
+
+1. 在终端 A 的仓库根目录指定授权的数值与终局副本，构建并检查服务所用数据。
+
+   ```powershell
+   $env:STAR_DATA_DIR = (Resolve-Path -LiteralPath (Read-Host '隔离数据目录')).Path
+   $env:STAR_PORT = '18765'
+   $env:STAR_OFFLINE = '1'
+   cargo run --locked --release -p star-cli -- check
+   if ($LASTEXITCODE -ne 0) { throw '请先修复数据目录' }
+   cargo run --locked --release -p star-server
+   ```
+
+2. 保持终端 A 运行。在终端 B 的仓库根目录执行以下命令。`ci` 会按锁文件重新安装依赖，仅在初次安装或依赖变化后运行。
+
+   ```powershell
+   Set-Location frontend
+   npm.cmd ci
+   npm.cmd run dev
+   ```
+
+3. 访问 `http://127.0.0.1:15173/`。确认页头显示 **本机 Rust**，再按[新版指南](../runtime/workbench.mdx)执行第一条指令。开发代理固定连接 18765，打开后端端口不一定有首页。
+4. 结束时在两个终端各按一次 Ctrl+C。不要关闭别人的服务。
+
+## 只预览界面
+
+此模式不运行 Rust 战斗服务。它只演示首步和错误恢复，不能用来验证完整战斗。
+
+1. 在项目根目录打开 PowerShell，执行 `Set-Location frontend`。
+2. 首次运行时执行 `npm.cmd ci`。如果依赖已安装且锁文件没有变化，请跳过这一步。
+3. 执行 `npm.cmd run dev:mock`。
+4. 访问 `http://127.0.0.1:15174/`，确认页头显示 **模拟模式**。窗口请保持打开，完成后按 Ctrl+C 退出。
+
+## 使用运行包
+
+1. 确认拿到的是完整包，而不是仅后端验收包。检查 `star-package.json`、两个可执行文件、数据和 `dist/index.html` 是否齐全。
+2. 在新的 PowerShell 窗口进入解压目录。确认没有继承指向其他环境的 `STAR_DATA_DIR`、`STAR_DIST_DIR` 或 `STAR_PORT`。
+3. 执行 `.\star-cli.exe check`。确认数据可用后再运行 `.\star-server.exe`。
+4. 访问终端打印的回环地址。完整包默认 8765，仅后端包默认 18765 且没有首页。与旧版并行时，启动前设置 `$env:STAR_PORT = '0'` 自动选端口。
+
+验收、清单核验和损坏恢复见[Windows 打包手册](../runtime/delivery.mdx)。

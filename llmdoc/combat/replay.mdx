@@ -1,0 +1,50 @@
+---
+description: "行动轴复算与搜索判定：排查非法指令、步骤偏移、共享轮数和 verified 与 passed 不一致。"
+kind: architecture
+relations:
+  requires: [combat/admission.mdx]
+  related: [runtime/contracts.mdx]
+code:
+  paths:
+    - crates/application/src/lab/axis.rs
+    - crates/application/src/lab/encounter.rs
+    - crates/application/src/lab/events.rs
+    - crates/application/src/lab/lineups.rs
+    - crates/application/src/lab/planning.rs
+    - crates/application/src/lab/planning/**
+    - crates/application/src/lab/tests.rs
+    - crates/application/src/lab/tests/frames.rs
+    - crates/engine/src/{lib,effects,resources,search,skills,solver,state,tests,triggers}.rs
+    - crates/domain/src/archive.rs
+---
+
+# 行动轴复算：先找第一个不同的决策点
+
+交互推演保存的是配置和玩家指令。战斗日志中的追击、敌人行动和资源重置不是需要补写的指令。比较两个结果时，不要把事件序号当作指令下标。
+
+例如，第一次普攻后自动发生一次追击。日志里有两次伤害，但行动轴只多一步。若从日志的第二行开始找“第二条指令”，就会对错位置。
+
+只想在界面操作？看[搜轴与改轴](../guide/planning.mdx)或[打开回放](../guide/playback.mdx)。
+
+## 最小复现
+
+1. 固定 `pin`、分期、楼层、目标、队伍顺序、配装与种子。两队的 `lines` 必须分别保留。
+2. 先只重放两条轴相同的开头。在第一条不同指令之前比较行动者、可选目标、能量和战技点。后续状态可能只是第一个分歧的结果。
+3. 检查 `/lab/axis` 时，`node` 和 `index` 从 0 起，替换后返回的 `conflict.step` 从 1 起。指令失效时保留原因，不静默跳过。
+4. 若画面相同但下步不同，再核对未取整的时钟、效果来源、召唤时机和随机状态。检查视图不能替代实际重放。
+
+## 判读规划结果
+
+| `verified` | `passed` | 解释 |
+| --- | --- | --- |
+| `true` | `true` | 候选轴能重放，而且满足目标 |
+| `true` | `false` | 指令有效，但整关没达到所选目标 |
+| `false` | 任意 | 先查为什么不能重放，不据此宣称通过 |
+
+共享轮数下，独立节点试跑不能代替整关判定。搜索预算用尽也不证明无解。
+
+单靶 `verify` 校验的是另一种回放格式。不要用它验证 `star-lab-1`。
+
+<CodeRef path="crates/application/src/lab/axis.rs" symbol="edit_axis" />
+<CodeRef path="crates/application/src/lab/planning.rs" symbol="plan" />
+<CodeRef path="crates/application/src/lab/tests/frames.rs" />

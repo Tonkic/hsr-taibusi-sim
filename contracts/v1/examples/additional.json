@@ -1,0 +1,2688 @@
+{
+  "source": "Local Lab.handle; HTTP status and error envelope mapped from src/main.rs + hsr_sim/lab.py, NOT captured over HTTP",
+  "pin": "2:56ac996a1750fc410e0b374a433a52739657bcd3df2d02160b983f9ae93667f4:035aaf54261ba322e9b80c8cd5990837116ec24049794805afe8f9312e32f783",
+  "cases": [
+    {
+      "case": "targets",
+      "method": "POST",
+      "path": "/lab/options",
+      "body": {
+        "pin": "2:56ac996a1750fc410e0b374a433a52739657bcd3df2d02160b983f9ae93667f4:035aaf54261ba322e9b80c8cd5990837116ec24049794805afe8f9312e32f783",
+        "period": "1037",
+        "floor": 1
+      },
+      "status": 200,
+      "response": {
+        "targets": [
+          {
+            "side": 0,
+            "wave": 0,
+            "target": 0,
+            "name": "银鬃近卫",
+            "hp": 10462
+          },
+          {
+            "side": 0,
+            "wave": 0,
+            "target": 1,
+            "name": "银鬃尉官",
+            "hp": 80477
+          },
+          {
+            "side": 0,
+            "wave": 0,
+            "target": 2,
+            "name": "银鬃近卫",
+            "hp": 10462
+          },
+          {
+            "side": 0,
+            "wave": 1,
+            "target": 0,
+            "name": "银鬃尉官",
+            "hp": 80477
+          },
+          {
+            "side": 0,
+            "wave": 1,
+            "target": 1,
+            "name": "月夜天马",
+            "hp": 128763
+          },
+          {
+            "side": 1,
+            "wave": 0,
+            "target": 0,
+            "name": "银鬃炮手",
+            "hp": 16900
+          },
+          {
+            "side": 1,
+            "wave": 0,
+            "target": 1,
+            "name": "金人勾魂使",
+            "hp": 96573
+          },
+          {
+            "side": 1,
+            "wave": 0,
+            "target": 2,
+            "name": "银鬃炮手",
+            "hp": 16900
+          },
+          {
+            "side": 1,
+            "wave": 1,
+            "target": 0,
+            "name": "金人勾魂使",
+            "hp": 96573
+          },
+          {
+            "side": 1,
+            "wave": 1,
+            "target": 1,
+            "name": "惊梦剧团的甜猿泰山",
+            "hp": 144859
+          }
+        ]
+      }
+    },
+    {
+      "case": "other-seed-target",
+      "method": "POST",
+      "path": "/lab/run",
+      "body": {
+        "pin": "2:56ac996a1750fc410e0b374a433a52739657bcd3df2d02160b983f9ae93667f4:035aaf54261ba322e9b80c8cd5990837116ec24049794805afe8f9312e32f783",
+        "period": "1037",
+        "goal": "zero",
+        "floor": 1,
+        "seed": 19,
+        "teams": [
+          [
+            {
+              "id": "1002"
+            },
+            {
+              "id": "1013"
+            },
+            {
+              "id": "1202"
+            },
+            {
+              "id": "1105"
+            }
+          ],
+          [
+            {
+              "id": "1206"
+            },
+            {
+              "id": "1103"
+            },
+            {
+              "id": "1106"
+            },
+            {
+              "id": "1110"
+            }
+          ]
+        ],
+        "lines": [
+          [
+            "1202:basic:e2"
+          ],
+          []
+        ]
+      },
+      "status": 200,
+      "response": {
+        "states": [
+          {
+            "outcome": "playing",
+            "side": 0,
+            "av": 60.7415,
+            "cycles": 0,
+            "damage": 5865.17,
+            "progress": 0.02892069,
+            "score": null,
+            "kills": 0,
+            "breaks": 0,
+            "fallen": 0,
+            "gold": 0,
+            "party": [
+              {
+                "id": "1002",
+                "coverage": {
+                  "cone": "已接入条件",
+                  "sets": [
+                    "野穗伴行的快枪手 ×4 · 含条件",
+                    "太空封印站 ×2 · 含条件"
+                  ],
+                  "levels": {
+                    "basic": 6,
+                    "skill": 10,
+                    "ult": 10,
+                    "talent": 10
+                  },
+                  "missing": []
+                },
+                "eidolon": 0,
+                "name": "丹恒",
+                "element": "Wind",
+                "role": "输出",
+                "cone": "唯有沉默",
+                "coneId": "21003",
+                "rank": 1,
+                "gold": 0,
+                "characterGold": 0,
+                "coneGold": 0,
+                "loadout": {
+                  "cone": {
+                    "id": "21003",
+                    "level": 80,
+                    "rank": 1
+                  },
+                  "relics": [
+                    {
+                      "id": "61021",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61022",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61023",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 2,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 9,
+                          "count": 4,
+                          "step": 4
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61024",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 4,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63015",
+                      "main": 8,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63016",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 2,
+                          "count": 1,
+                          "step": 1
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "relics": 6,
+                "source": "合成",
+                "atk": 2847.21031153176,
+                "hp": 2611.4876970194878,
+                "def": 818.6062499999999,
+                "spd": 164.632,
+                "crit_rate": 0.7239200024000001,
+                "crit_dmg": 1.6080800076,
+                "energy_cap": 100,
+                "warnings": [],
+                "resource": 0,
+                "resourceInfo": null,
+                "charge": 0,
+                "summon": 0.0,
+                "cardStacks": 0,
+                "energy": 50.0,
+                "current": 2611.49,
+                "eta": 0.0,
+                "fx": [],
+                "effects": [],
+                "effective": {
+                  "atk": 2969.98471153176,
+                  "spd": 164.632,
+                  "crit_rate": 0.7239200024000001,
+                  "crit_dmg": 1.6080800076
+                },
+                "damage": 0.0,
+                "healing": 0.0
+              },
+              {
+                "id": "1013",
+                "coverage": {
+                  "cone": "已接入条件",
+                  "sets": [
+                    "野穗伴行的快枪手 ×4 · 含条件",
+                    "太空封印站 ×2 · 含条件"
+                  ],
+                  "levels": {
+                    "basic": 6,
+                    "skill": 10,
+                    "ult": 10,
+                    "talent": 10
+                  },
+                  "missing": []
+                },
+                "eidolon": 0,
+                "name": "黑塔",
+                "element": "Ice",
+                "role": "群攻",
+                "cone": "天才们的休憩",
+                "coneId": "21020",
+                "rank": 1,
+                "gold": 0,
+                "characterGold": 0,
+                "coneGold": 0,
+                "loadout": {
+                  "cone": {
+                    "id": "21020",
+                    "level": 80,
+                    "rank": 1
+                  },
+                  "relics": [
+                    {
+                      "id": "61021",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61022",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61023",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 2,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 9,
+                          "count": 4,
+                          "step": 4
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61024",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 4,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63015",
+                      "main": 6,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63016",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 2,
+                          "count": 1,
+                          "step": 1
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "relics": 6,
+                "source": "合成",
+                "atk": 2741.3985363431993,
+                "hp": 2574.8360105383435,
+                "def": 972.405,
+                "spd": 154.032,
+                "crit_rate": 0.7909200024,
+                "crit_dmg": 1.6080800076,
+                "energy_cap": 110,
+                "warnings": [],
+                "resource": 0,
+                "resourceInfo": null,
+                "charge": 0,
+                "summon": 0.0,
+                "cardStacks": 0,
+                "energy": 55.0,
+                "current": 2574.84,
+                "eta": 4.18,
+                "fx": [],
+                "effects": [],
+                "effective": {
+                  "atk": 2868.406536343199,
+                  "spd": 154.032,
+                  "crit_rate": 0.7909200024,
+                  "crit_dmg": 1.6080800076
+                },
+                "damage": 0.0,
+                "healing": 0.0
+              },
+              {
+                "id": "1202",
+                "coverage": {
+                  "cone": "已接入条件",
+                  "sets": [
+                    "野穗伴行的快枪手 ×4 · 含条件",
+                    "太空封印站 ×2 · 含条件"
+                  ],
+                  "levels": {
+                    "basic": 6,
+                    "skill": 10,
+                    "ult": 10,
+                    "talent": 10
+                  },
+                  "missing": []
+                },
+                "eidolon": 0,
+                "name": "停云",
+                "element": "Thunder",
+                "role": "辅助",
+                "cone": "记忆中的模样",
+                "coneId": "21004",
+                "rank": 1,
+                "gold": 0,
+                "characterGold": 0,
+                "coneGold": 0,
+                "loadout": {
+                  "cone": {
+                    "id": "21004",
+                    "level": 80,
+                    "rank": 1
+                  },
+                  "relics": [
+                    {
+                      "id": "61021",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61022",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61023",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 2,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 9,
+                          "count": 4,
+                          "step": 4
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61024",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 4,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63015",
+                      "main": 7,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63016",
+                      "main": 2,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "relics": 6,
+                "source": "合成",
+                "atk": 2264.169515890656,
+                "hp": 2574.8360105383435,
+                "def": 972.405,
+                "spd": 166.752,
+                "crit_rate": 0.6947600022,
+                "crit_dmg": 1.6080800076,
+                "energy_cap": 130,
+                "warnings": [],
+                "resource": 0,
+                "resourceInfo": null,
+                "charge": 0,
+                "summon": 0.0,
+                "cardStacks": 0,
+                "energy": 99.64,
+                "current": 2574.84,
+                "eta": 59.2,
+                "fx": [],
+                "effects": [],
+                "effective": {
+                  "atk": 2378.476715890656,
+                  "spd": 166.752,
+                  "crit_rate": 0.6947600022,
+                  "crit_dmg": 1.6080800076
+                },
+                "damage": 5865.17,
+                "healing": 0.0
+              },
+              {
+                "id": "1105",
+                "coverage": {
+                  "cone": "已接入条件",
+                  "sets": [
+                    "野穗伴行的快枪手 ×4 · 含条件",
+                    "太空封印站 ×2 · 含条件"
+                  ],
+                  "levels": {
+                    "basic": 6,
+                    "skill": 10,
+                    "ult": 10,
+                    "talent": 10
+                  },
+                  "missing": []
+                },
+                "eidolon": 0,
+                "name": "娜塔莎",
+                "element": "Physical",
+                "role": "治疗",
+                "cone": "一场术后对话",
+                "coneId": "21000",
+                "rank": 1,
+                "gold": 0,
+                "characterGold": 0,
+                "coneGold": 0,
+                "loadout": {
+                  "cone": {
+                    "id": "21000",
+                    "level": 80,
+                    "rank": 1
+                  },
+                  "relics": [
+                    {
+                      "id": "61021",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61022",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61023",
+                      "main": 6,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61024",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 4,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63015",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63016",
+                      "main": 2,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "relics": 6,
+                "source": "合成",
+                "atk": 1888.0896632300642,
+                "hp": 4597.175928312072,
+                "def": 942.6374999999999,
+                "spd": 151.912,
+                "crit_rate": 0.4290800026,
+                "crit_dmg": 1.5497600072,
+                "energy_cap": 90,
+                "warnings": [],
+                "resource": 0,
+                "resourceInfo": null,
+                "charge": 0,
+                "summon": 0.0,
+                "cardStacks": 0,
+                "energy": 45.0,
+                "current": 4597.18,
+                "eta": 5.09,
+                "fx": [],
+                "effects": [],
+                "effective": {
+                  "atk": 1996.046463230064,
+                  "spd": 151.912,
+                  "crit_rate": 0.4290800026,
+                  "crit_dmg": 1.5497600072
+                },
+                "damage": 0.0,
+                "healing": 0.0
+              }
+            ],
+            "enemies": [
+              {
+                "key": "e1",
+                "id": 1002040,
+                "name": "银鬃近卫",
+                "hp": 10462,
+                "maximum": 10462,
+                "phase": 1,
+                "phases": 1,
+                "level": 68,
+                "weak": [
+                  "Wind",
+                  "Quantum"
+                ],
+                "tough": 20.0,
+                "maxTough": 20.0,
+                "fx": [],
+                "effects": [],
+                "eta": 48.79,
+                "core": false
+              },
+              {
+                "key": "e2",
+                "id": 1003010,
+                "name": "银鬃尉官",
+                "hp": 74611.83,
+                "maximum": 80477,
+                "phase": 1,
+                "phases": 1,
+                "level": 68,
+                "weak": [
+                  "Physical",
+                  "Ice",
+                  "Quantum"
+                ],
+                "tough": 80.0,
+                "maxTough": 80.0,
+                "fx": [],
+                "effects": [],
+                "eta": 15.02,
+                "core": false
+              },
+              {
+                "key": "e3",
+                "id": 1002040,
+                "name": "银鬃近卫",
+                "hp": 10462,
+                "maximum": 10462,
+                "phase": 1,
+                "phases": 1,
+                "level": 68,
+                "weak": [
+                  "Wind",
+                  "Quantum"
+                ],
+                "tough": 20.0,
+                "maxTough": 20.0,
+                "fx": [],
+                "effects": [],
+                "eta": 48.79,
+                "core": false
+              }
+            ],
+            "active": "1002",
+            "sp": 4,
+            "ready": [],
+            "choices": [
+              "1002:basic:e1",
+              "1002:basic:e2",
+              "1002:basic:e3",
+              "1002:skill:e1",
+              "1002:skill:e2",
+              "1002:skill:e3"
+            ],
+            "wave": 1,
+            "waves": 2,
+            "waveAv": 60.742,
+            "reserve": 0,
+            "blessing": "",
+            "jokes": 0,
+            "extraSpirit": 0,
+            "stacks": 1,
+            "log": [
+              {
+                "av": 0.0,
+                "wave": 1,
+                "kind": "wave",
+                "text": "第 1 波 · 3 个目标",
+                "amount": 0,
+                "step": 0,
+                "sp": 3
+              },
+              {
+                "av": 59.969,
+                "wave": 1,
+                "kind": "basic",
+                "text": "停云 · 普攻 → 银鬃尉官 e2",
+                "amount": 5865.17,
+                "step": 1,
+                "sp": 4,
+                "actor": "1202",
+                "targets": [
+                  "e2"
+                ],
+                "hits": {
+                  "e2": 5865.17
+                }
+              }
+            ],
+            "commands": [
+              "1202:basic:e2"
+            ]
+          },
+          {
+            "outcome": "playing",
+            "side": 1,
+            "av": 61.9379,
+            "cycles": 0,
+            "damage": 0.0,
+            "progress": 0.0,
+            "score": null,
+            "kills": 0,
+            "breaks": 0,
+            "fallen": 0,
+            "gold": 0,
+            "party": [
+              {
+                "id": "1206",
+                "coverage": {
+                  "cone": "已接入条件",
+                  "sets": [
+                    "野穗伴行的快枪手 ×4 · 含条件",
+                    "太空封印站 ×2 · 含条件"
+                  ],
+                  "levels": {
+                    "basic": 6,
+                    "skill": 10,
+                    "ult": 10,
+                    "talent": 10
+                  },
+                  "missing": []
+                },
+                "eidolon": 0,
+                "name": "素裳",
+                "element": "Physical",
+                "role": "输出",
+                "cone": "唯有沉默",
+                "coneId": "21003",
+                "rank": 1,
+                "gold": 0,
+                "characterGold": 0,
+                "coneGold": 0,
+                "loadout": {
+                  "cone": {
+                    "id": "21003",
+                    "level": 80,
+                    "rank": 1
+                  },
+                  "relics": [
+                    {
+                      "id": "61021",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61022",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61023",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 2,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 9,
+                          "count": 4,
+                          "step": 4
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61024",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 4,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63015",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63016",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 2,
+                          "count": 1,
+                          "step": 1
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "relics": 6,
+                "source": "合成",
+                "atk": 2993.6364239374802,
+                "hp": 2984.710583500632,
+                "def": 843.4125,
+                "spd": 161.452,
+                "crit_rate": 0.7239200024000001,
+                "crit_dmg": 1.6080800076,
+                "energy_cap": 120,
+                "warnings": [],
+                "resource": 0,
+                "resourceInfo": {
+                  "key": "sword",
+                  "label": "剑势增伤层数",
+                  "value": 0,
+                  "cap": 10
+                },
+                "charge": 0,
+                "summon": 0.0,
+                "cardStacks": 0,
+                "energy": 60.0,
+                "current": 2984.71,
+                "eta": 0.0,
+                "fx": [],
+                "effects": [],
+                "effective": {
+                  "atk": 3118.5276239374803,
+                  "spd": 161.452,
+                  "crit_rate": 0.7239200024000001,
+                  "crit_dmg": 1.6080800076
+                },
+                "damage": 0.0,
+                "healing": 0.0
+              },
+              {
+                "id": "1103",
+                "coverage": {
+                  "cone": "已接入条件",
+                  "sets": [
+                    "野穗伴行的快枪手 ×4 · 含条件",
+                    "太空封印站 ×2 · 含条件"
+                  ],
+                  "levels": {
+                    "basic": 6,
+                    "skill": 10,
+                    "ult": 10,
+                    "talent": 10
+                  },
+                  "missing": []
+                },
+                "eidolon": 0,
+                "name": "希露瓦",
+                "element": "Thunder",
+                "role": "群攻",
+                "cone": "天才们的休憩",
+                "coneId": "21020",
+                "rank": 1,
+                "gold": 0,
+                "characterGold": 0,
+                "coneGold": 0,
+                "loadout": {
+                  "cone": {
+                    "id": "21020",
+                    "level": 80,
+                    "rank": 1
+                  },
+                  "relics": [
+                    {
+                      "id": "61021",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61022",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61023",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 2,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 9,
+                          "count": 4,
+                          "step": 4
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61024",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 4,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63015",
+                      "main": 7,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63016",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 2,
+                          "count": 1,
+                          "step": 1
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "relics": 6,
+                "source": "合成",
+                "atk": 2898.09818596608,
+                "hp": 2538.1843240572,
+                "def": 771.75,
+                "spd": 158.27200000000002,
+                "crit_rate": 0.9109200024000002,
+                "crit_dmg": 1.6080800076,
+                "energy_cap": 100,
+                "warnings": [],
+                "resource": 0,
+                "resourceInfo": null,
+                "charge": 0,
+                "summon": 0.0,
+                "cardStacks": 0,
+                "energy": 65.0,
+                "current": 2538.18,
+                "eta": 1.24,
+                "fx": [],
+                "effects": [],
+                "effective": {
+                  "atk": 3033.57338596608,
+                  "spd": 158.27200000000002,
+                  "crit_rate": 0.9109200024000002,
+                  "crit_dmg": 1.6080800076
+                },
+                "damage": 0.0,
+                "healing": 0.0
+              },
+              {
+                "id": "1106",
+                "coverage": {
+                  "cone": "已接入条件",
+                  "sets": [
+                    "野穗伴行的快枪手 ×4 · 含条件",
+                    "太空封印站 ×2 · 含条件"
+                  ],
+                  "levels": {
+                    "basic": 6,
+                    "skill": 10,
+                    "ult": 10,
+                    "talent": 10
+                  },
+                  "missing": []
+                },
+                "eidolon": 0,
+                "name": "佩拉",
+                "element": "Ice",
+                "role": "辅助",
+                "cone": "猎物的视线",
+                "coneId": "21008",
+                "rank": 1,
+                "gold": 0,
+                "characterGold": 0,
+                "coneGold": 0,
+                "loadout": {
+                  "cone": {
+                    "id": "21008",
+                    "level": 80,
+                    "rank": 1
+                  },
+                  "relics": [
+                    {
+                      "id": "61021",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61022",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61023",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 2,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 9,
+                          "count": 4,
+                          "step": 4
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61024",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 4,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63015",
+                      "main": 6,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63016",
+                      "main": 2,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "relics": 6,
+                "source": "合成",
+                "atk": 2302.0291914381123,
+                "hp": 2721.4427564629195,
+                "def": 793.8,
+                "spd": 159.33200000000002,
+                "crit_rate": 0.6947600022,
+                "crit_dmg": 1.6080800076,
+                "energy_cap": 110,
+                "warnings": [],
+                "resource": 0,
+                "resourceInfo": null,
+                "charge": 0,
+                "summon": 0.0,
+                "cardStacks": 0,
+                "energy": 55.0,
+                "current": 2721.44,
+                "eta": 0.82,
+                "fx": [],
+                "effects": [],
+                "effective": {
+                  "atk": 2424.803591438112,
+                  "spd": 159.33200000000002,
+                  "crit_rate": 0.6947600022,
+                  "crit_dmg": 1.6080800076
+                },
+                "damage": 0.0,
+                "healing": 0.0
+              },
+              {
+                "id": "1110",
+                "coverage": {
+                  "cone": "已接入条件",
+                  "sets": [
+                    "野穗伴行的快枪手 ×4 · 含条件",
+                    "太空封印站 ×2 · 含条件"
+                  ],
+                  "levels": {
+                    "basic": 6,
+                    "skill": 10,
+                    "ult": 10,
+                    "talent": 10
+                  },
+                  "missing": []
+                },
+                "eidolon": 0,
+                "name": "玲可",
+                "element": "Quantum",
+                "role": "治疗",
+                "cone": "一场术后对话",
+                "coneId": "21000",
+                "rank": 1,
+                "gold": 0,
+                "characterGold": 0,
+                "coneGold": 0,
+                "loadout": {
+                  "cone": {
+                    "id": "21000",
+                    "level": 80,
+                    "rank": 1
+                  },
+                  "relics": [
+                    {
+                      "id": "61021",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61022",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61023",
+                      "main": 6,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "61024",
+                      "main": 4,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 4,
+                          "count": 1,
+                          "step": 1
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63015",
+                      "main": 1,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "63016",
+                      "main": 2,
+                      "level": 15,
+                      "subs": [
+                        {
+                          "id": 8,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 9,
+                          "count": 3,
+                          "step": 3
+                        },
+                        {
+                          "id": 7,
+                          "count": 2,
+                          "step": 2
+                        },
+                        {
+                          "id": 5,
+                          "count": 2,
+                          "step": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "relics": 6,
+                "source": "合成",
+                "atk": 1918.193382116928,
+                "hp": 4411.862788868641,
+                "def": 1080.45,
+                "spd": 154.032,
+                "crit_rate": 0.4290800026,
+                "crit_dmg": 1.5497600072,
+                "energy_cap": 100,
+                "warnings": [],
+                "resource": 0,
+                "resourceInfo": null,
+                "charge": 0,
+                "summon": 0.0,
+                "cardStacks": 0,
+                "energy": 50.0,
+                "current": 4411.86,
+                "eta": 2.98,
+                "fx": [],
+                "effects": [],
+                "effective": {
+                  "atk": 2028.266982116928,
+                  "spd": 154.032,
+                  "crit_rate": 0.4290800026,
+                  "crit_dmg": 1.5497600072
+                },
+                "damage": 0.0,
+                "healing": 0.0
+              }
+            ],
+            "enemies": [
+              {
+                "key": "e1",
+                "id": 1002030,
+                "name": "银鬃炮手",
+                "hp": 16900,
+                "maximum": 16900,
+                "phase": 1,
+                "phases": 1,
+                "level": 68,
+                "weak": [
+                  "Physical",
+                  "Ice",
+                  "Imaginary"
+                ],
+                "tough": 30.0,
+                "maxTough": 30.0,
+                "fx": [],
+                "effects": [],
+                "eta": 28.97,
+                "core": false
+              },
+              {
+                "key": "e2",
+                "id": 2013020,
+                "name": "金人勾魂使",
+                "hp": 96573,
+                "maximum": 96573,
+                "phase": 1,
+                "phases": 1,
+                "level": 68,
+                "weak": [
+                  "Physical",
+                  "Thunder",
+                  "Imaginary"
+                ],
+                "tough": 100.0,
+                "maxTough": 100.0,
+                "fx": [],
+                "effects": [],
+                "eta": 13.82,
+                "core": false
+              },
+              {
+                "key": "e3",
+                "id": 1002030,
+                "name": "银鬃炮手",
+                "hp": 16900,
+                "maximum": 16900,
+                "phase": 1,
+                "phases": 1,
+                "level": 68,
+                "weak": [
+                  "Physical",
+                  "Ice",
+                  "Imaginary"
+                ],
+                "tough": 30.0,
+                "maxTough": 30.0,
+                "fx": [],
+                "effects": [],
+                "eta": 28.97,
+                "core": false
+              }
+            ],
+            "active": "1206",
+            "sp": 3,
+            "ready": [],
+            "choices": [
+              "1206:basic:e1",
+              "1206:basic:e2",
+              "1206:basic:e3",
+              "1206:skill:e1",
+              "1206:skill:e2",
+              "1206:skill:e3"
+            ],
+            "wave": 1,
+            "waves": 2,
+            "waveAv": 61.938,
+            "reserve": 0,
+            "blessing": "",
+            "jokes": 0,
+            "extraSpirit": 0,
+            "stacks": 0,
+            "log": [
+              {
+                "av": 0.0,
+                "wave": 1,
+                "kind": "wave",
+                "text": "第 1 波 · 3 个目标",
+                "amount": 0,
+                "step": 0,
+                "sp": 3
+              }
+            ],
+            "commands": []
+          }
+        ],
+        "result": {
+          "complete": false,
+          "passed": false,
+          "gold": 0,
+          "cycles": 0,
+          "fallen": 0,
+          "score": 0,
+          "av": 122.679,
+          "rule": "击败全部目标 · 合计 ≤ 0 轮 · 无减员",
+          "full": true,
+          "progress": 0.01446
+        },
+        "stage": {
+          "model": 2,
+          "period": "1037",
+          "mode": "maze",
+          "name": "漆黑残响",
+          "floor": 1,
+          "scope": "both",
+          "goal": "zero",
+          "rounds": 30,
+          "limit": 10,
+          "thresholds": [
+            10,
+            20
+          ],
+          "bonus": null,
+          "star": false,
+          "hasThird": false,
+          "totalNodes": 2,
+          "env": "我方全体目标造成的普攻伤害提高50%，我方角色施放普攻后为【记忆紊流】增加1段攻击段数，最多增加15段。\n每个轮开始时，【记忆紊流】的每段攻击对随机敌方目标造成1次真实伤害。",
+          "seed": 19,
+          "turbulence": 0
+        }
+      }
+    },
+    {
+      "case": "other-inspect",
+      "method": "POST",
+      "path": "/lab/axis",
+      "body": {
+        "pin": "2:56ac996a1750fc410e0b374a433a52739657bcd3df2d02160b983f9ae93667f4:035aaf54261ba322e9b80c8cd5990837116ec24049794805afe8f9312e32f783",
+        "period": "1037",
+        "goal": "zero",
+        "floor": 1,
+        "seed": 19,
+        "teams": [
+          [
+            {
+              "id": "1002"
+            },
+            {
+              "id": "1013"
+            },
+            {
+              "id": "1202"
+            },
+            {
+              "id": "1105"
+            }
+          ],
+          [
+            {
+              "id": "1206"
+            },
+            {
+              "id": "1103"
+            },
+            {
+              "id": "1106"
+            },
+            {
+              "id": "1110"
+            }
+          ]
+        ],
+        "lines": [
+          [
+            "1202:basic:e2"
+          ],
+          []
+        ],
+        "edit": {
+          "node": 0,
+          "index": 0,
+          "mode": "inspect"
+        }
+      },
+      "status": 200,
+      "response": {
+        "before": {
+          "av": 59.969,
+          "sp": 3,
+          "wave": 1,
+          "cycles": 0,
+          "party": [
+            {
+              "id": "1002",
+              "name": "丹恒",
+              "energy": 50.0,
+              "hp": 2611.49,
+              "fx": [],
+              "effective": {
+                "atk": 2969.98471153176,
+                "spd": 164.632,
+                "crit_rate": 0.7239200024000001,
+                "crit_dmg": 1.6080800076
+              },
+              "resourceInfo": null
+            },
+            {
+              "id": "1013",
+              "name": "黑塔",
+              "energy": 55.0,
+              "hp": 2574.84,
+              "fx": [],
+              "effective": {
+                "atk": 2868.406536343199,
+                "spd": 154.032,
+                "crit_rate": 0.7909200024,
+                "crit_dmg": 1.6080800076
+              },
+              "resourceInfo": null
+            },
+            {
+              "id": "1202",
+              "name": "停云",
+              "energy": 70.97,
+              "hp": 2574.84,
+              "fx": [],
+              "effective": {
+                "atk": 2378.476715890656,
+                "spd": 166.752,
+                "crit_rate": 0.6947600022,
+                "crit_dmg": 1.6080800076
+              },
+              "resourceInfo": null
+            },
+            {
+              "id": "1105",
+              "name": "娜塔莎",
+              "energy": 45.0,
+              "hp": 4597.18,
+              "fx": [],
+              "effective": {
+                "atk": 1996.046463230064,
+                "spd": 151.912,
+                "crit_rate": 0.4290800026,
+                "crit_dmg": 1.5497600072
+              },
+              "resourceInfo": null
+            }
+          ],
+          "enemies": [
+            {
+              "key": "e1",
+              "name": "银鬃近卫",
+              "hp": 10462,
+              "tough": 20.0,
+              "phase": 1,
+              "fx": []
+            },
+            {
+              "key": "e2",
+              "name": "银鬃尉官",
+              "hp": 80477,
+              "tough": 80.0,
+              "phase": 1,
+              "fx": []
+            },
+            {
+              "key": "e3",
+              "name": "银鬃近卫",
+              "hp": 10462,
+              "tough": 20.0,
+              "phase": 1,
+              "fx": []
+            }
+          ]
+        },
+        "after": {
+          "av": 60.742,
+          "sp": 4,
+          "wave": 1,
+          "cycles": 0,
+          "party": [
+            {
+              "id": "1002",
+              "name": "丹恒",
+              "energy": 50.0,
+              "hp": 2611.49,
+              "fx": [],
+              "effective": {
+                "atk": 2969.98471153176,
+                "spd": 164.632,
+                "crit_rate": 0.7239200024000001,
+                "crit_dmg": 1.6080800076
+              },
+              "resourceInfo": null
+            },
+            {
+              "id": "1013",
+              "name": "黑塔",
+              "energy": 55.0,
+              "hp": 2574.84,
+              "fx": [],
+              "effective": {
+                "atk": 2868.406536343199,
+                "spd": 154.032,
+                "crit_rate": 0.7909200024,
+                "crit_dmg": 1.6080800076
+              },
+              "resourceInfo": null
+            },
+            {
+              "id": "1202",
+              "name": "停云",
+              "energy": 99.64,
+              "hp": 2574.84,
+              "fx": [],
+              "effective": {
+                "atk": 2378.476715890656,
+                "spd": 166.752,
+                "crit_rate": 0.6947600022,
+                "crit_dmg": 1.6080800076
+              },
+              "resourceInfo": null
+            },
+            {
+              "id": "1105",
+              "name": "娜塔莎",
+              "energy": 45.0,
+              "hp": 4597.18,
+              "fx": [],
+              "effective": {
+                "atk": 1996.046463230064,
+                "spd": 151.912,
+                "crit_rate": 0.4290800026,
+                "crit_dmg": 1.5497600072
+              },
+              "resourceInfo": null
+            }
+          ],
+          "enemies": [
+            {
+              "key": "e1",
+              "name": "银鬃近卫",
+              "hp": 10462,
+              "tough": 20.0,
+              "phase": 1,
+              "fx": []
+            },
+            {
+              "key": "e2",
+              "name": "银鬃尉官",
+              "hp": 74611.83,
+              "tough": 80.0,
+              "phase": 1,
+              "fx": []
+            },
+            {
+              "key": "e3",
+              "name": "银鬃近卫",
+              "hp": 10462,
+              "tough": 20.0,
+              "phase": 1,
+              "fx": []
+            }
+          ]
+        },
+        "effects": [],
+        "resourceChanges": [],
+        "damage": 5865.17,
+        "choices": [
+          {
+            "command": "1202:basic:e1",
+            "label": "停云 · 普攻 → 银鬃近卫 E1"
+          },
+          {
+            "command": "1202:basic:e2",
+            "label": "停云 · 普攻 → 银鬃尉官 E2"
+          },
+          {
+            "command": "1202:basic:e3",
+            "label": "停云 · 普攻 → 银鬃近卫 E3"
+          },
+          {
+            "command": "1202:skill:1002",
+            "label": "停云 · 战技 → 丹恒"
+          },
+          {
+            "command": "1202:skill:1013",
+            "label": "停云 · 战技 → 黑塔"
+          },
+          {
+            "command": "1202:skill:1202",
+            "label": "停云 · 战技 → 停云"
+          },
+          {
+            "command": "1202:skill:1105",
+            "label": "停云 · 战技 → 娜塔莎"
+          }
+        ]
+      }
+    },
+    {
+      "case": "summon-inspect",
+      "method": "POST",
+      "path": "/lab/axis",
+      "body": {
+        "pin": "2:56ac996a1750fc410e0b374a433a52739657bcd3df2d02160b983f9ae93667f4:035aaf54261ba322e9b80c8cd5990837116ec24049794805afe8f9312e32f783",
+        "period": "1037",
+        "floor": 12,
+        "scope": "upper",
+        "goal": "stars",
+        "teams": [
+          [
+            {
+              "id": "1204"
+            }
+          ]
+        ],
+        "eidolons": {
+          "1204": 6
+        },
+        "lines": [
+          [
+            "1204:skill:*",
+            "1204:ult:*"
+          ]
+        ],
+        "edit": {
+          "node": 0,
+          "index": 1
+        }
+      },
+      "status": 200,
+      "response": {
+        "before": {
+          "av": 65.371,
+          "sp": 2,
+          "wave": 1,
+          "cycles": 0,
+          "party": [
+            {
+              "id": "1204",
+              "name": "景元",
+              "energy": 130,
+              "hp": 2123.18,
+              "fx": [
+                "行迹暴击率·2"
+              ],
+              "effective": {
+                "atk": 3469.8825582209524,
+                "spd": 152.972,
+                "crit_rate": 0.9439200024000001,
+                "crit_dmg": 1.6080800076
+              },
+              "resourceInfo": {
+                "key": "segments",
+                "label": "神君段数",
+                "value": 5,
+                "cap": 10,
+                "summon": {
+                  "name": "神君",
+                  "speed": 80,
+                  "eta": 75.97
+                }
+              }
+            }
+          ],
+          "enemies": [
+            {
+              "key": "e1",
+              "name": "摇滚狂徒",
+              "hp": 4457607.19,
+              "tough": 120.0,
+              "phase": 1,
+              "fx": []
+            },
+            {
+              "key": "e2",
+              "name": "黑日狮鹫",
+              "hp": 3716755.82,
+              "tough": 160.0,
+              "phase": 1,
+              "fx": []
+            }
+          ]
+        },
+        "after": {
+          "av": 130.743,
+          "sp": 2,
+          "wave": 1,
+          "cycles": 0,
+          "party": [
+            {
+              "id": "1204",
+              "name": "景元",
+              "energy": 41.0,
+              "hp": 1451.6,
+              "fx": [
+                "行迹暴击率·2",
+                "星魂增伤·2"
+              ],
+              "effective": {
+                "atk": 3469.8825582209524,
+                "spd": 152.972,
+                "crit_rate": 0.9439200024000001,
+                "crit_dmg": 1.6080800076
+              },
+              "resourceInfo": {
+                "key": "segments",
+                "label": "神君段数",
+                "value": 3,
+                "cap": 10,
+                "summon": {
+                  "name": "神君",
+                  "speed": 60,
+                  "eta": 156.55
+                }
+              }
+            }
+          ],
+          "enemies": [
+            {
+              "key": "e1",
+              "name": "摇滚狂徒",
+              "hp": 4421727.3,
+              "tough": 120.0,
+              "phase": 1,
+              "fx": []
+            },
+            {
+              "key": "e2",
+              "name": "黑日狮鹫",
+              "hp": 3686635.49,
+              "tough": 160.0,
+              "phase": 1,
+              "fx": []
+            }
+          ]
+        },
+        "effects": [
+          {
+            "key": "soulDmg",
+            "label": "星魂增伤",
+            "source": "1204",
+            "cause": "soul",
+            "value": 0.2,
+            "unit": "ratio",
+            "turns": 2,
+            "trigger": "stat",
+            "target": "1204",
+            "kind": "apply",
+            "previous": 0
+          }
+        ],
+        "resourceChanges": [
+          {
+            "actor": "1204",
+            "key": "segments",
+            "label": "神君段数",
+            "event": "ult",
+            "before": 5,
+            "after": 8,
+            "cap": 10,
+            "overflow": 0,
+            "av": 65.371
+          },
+          {
+            "actor": "1204",
+            "key": "segments",
+            "label": "神君段数",
+            "event": "summon_end",
+            "before": 8,
+            "after": 3,
+            "cap": 10,
+            "overflow": 0,
+            "av": 120.623
+          }
+        ],
+        "damage": 66000.22,
+        "choices": [
+          {
+            "command": "1204:ult:*",
+            "label": "景元 · 终结技 → 全体"
+          },
+          {
+            "command": "wait",
+            "label": "留大 · 推进时间轴"
+          }
+        ]
+      }
+    }
+  ]
+}

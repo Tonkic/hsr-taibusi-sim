@@ -1,0 +1,39 @@
+---
+description: "旧版单靶校准与历史回放：Python 参考、Rust CLI、合成观测和原生搜索回退。"
+kind: guide
+relations:
+  requires: [architecture.mdx]
+  related: [combat/replay.mdx]
+code:
+  paths:
+    - crates/application/src/classic/**
+    - crates/application/tests/classic.rs
+    - crates/cli/src/main.rs
+    - examples/duo*.json
+    - examples/multihit*.json
+---
+
+# 先识别输入格式，再选择回归命令
+
+`star-cli` 是新版程序，但它也实现了经典单靶路径。文件名或后缀不足以区分输入。不要把同一条错误归到所有战斗引擎。
+
+| 输入 | 正确入口 | 可以证明什么 |
+| --- | --- | --- |
+| `examples/duo.json` 一类场景 | `run` | 给定种子、策略和快照的一次结算 |
+| 带 `scenario`、`snapshot`、`result` 的单靶回放 | `verify` | 用匹配的数值版本重算并核对事件 |
+| 带 `checks` 的观测 | `calibrate`，同时传入场景 | 各项是否在容差内。`synthetic` 不代表实测 |
+| `star-lab-1` 指令轴 | [新版行动检查](../guide/playback.mdx)或旧版交互战场 | 先校验模型和指纹，再复放指令；不是单靶 CLI 输入 |
+
+## 定位偏差
+
+先比较同种子、同面板的首个差异事件，再看汇总。多段伤害要核对 `hit`，目标提前死亡会取消后续段。示例中的 `timeout` 是到达行动值边界，不是进程超时。有效伤害排除溢出。
+
+当前工作区只使用 Rust `star-cli` 和 `star-server`。旧版允许 Python 校验原生搜索并回退；新版不读取 `HSR_LOCAL_KERNEL`。
+
+## 恢复历史基线
+
+公开版从独立的提交历史开始，不包含旧版实现、内部交接记录或旧运行时样例。旧手册仅供理解历史行为，不是当前构建命令。需要做精确对照时，请向维护者申请相应的授权副本，不要将本地文件提交到仓库。
+
+`STAR_TEST_REFERENCE` 指向隔离的历史对照套件，`STAR_TEST_DATA` 指向与其匹配的数值副本。公开演示中的数值不能替代实测或冻结基线。
+
+<CodeRef path="crates/cli/src/main.rs" symbol="command" />

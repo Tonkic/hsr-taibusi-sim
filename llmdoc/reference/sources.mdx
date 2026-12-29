@@ -1,0 +1,119 @@
+---
+description: "数值来源与证据：锁定快照、基础表重建、图鉴增量、上游参考与实测边界。"
+kind: reference
+relations:
+  related: [runtime/snapshots.mdx]
+---
+
+# 数据与参考项目
+
+> 下文提及的 Python 文件和旧网页属于[历史副本](../runtime/legacy.mdx#恢复历史基线)。现行更新入口是 [Rust 数据命令](../runtime/snapshots.mdx#更新与撤回)。
+
+首次使用请按[安装与数据准备](../guide/setup.mdx)操作。本页记录锁定来源、旧版实现和历史核对结果，不代表最新游戏版本。新版角色准入请查[模型与角色](api.mdx#模型与角色)。
+
+## 角色资料展示
+
+`ui/dossier.js` 使用本地快照的基础行迹和星魂元数据，按角色本身的 ID 排除替代树。截图参考来自用户提供的五张画面，仅在静态资料页使用裁切后的星空、地面、菇菇嘎嘎历险记卡面、行迹与遗器图标、位面图和星魂碎片。没有将原始截图、窗口栏或账号标识作为页面资源。参考等级、面板、效果文字和部位为展示样本，不作为计算或库存输入。行迹排布使用示意坐标，前置关系以节点详情为准。
+
+详情主图（含爻光）和星魂说明来自 [StarRailRes 47227e0](https://github.com/Mar-7th/StarRailRes/tree/47227e0b17da0e97a112c2c0bced77173bac7af8)。`tools/character_reference.py` 按 `index_new/cn/characters.json` 的 `portrait` 读取 `image/character_portrait/{id}.png`，校验 Git blob 后将 101 张 2048×2048 透明 PNG 同尺寸转为 WebP。主图不是头像、模型截图或可旋转模型。图片仅作静态资料查阅，保存在本机，不打包发布。
+
+精简数值表未包含完整说明。手动同步时核对同提交 `index_new/cn/character_ranks.json` 的 ID、名称、星魂序号和技能等级加成，取 101 × 6 条 `desc`。阿哈二魂 `151102` 引用 `character_skills.json` 中 `151129` 的第 2 级参数；按限定格式展开，不执行下载内容，拒绝未解析的占位符。说明与解锁记录都不代表模拟器已实现该机制。
+
+光锥卡面取同提交的 `index_new/cn/light_cones.json` 与 `image/light_cone_portrait/{id}.png`，匹配 174 个 ID 的名称、命途和稀有度，核对 Git blob 后同尺寸转为 WebP，并由原图生成高度 200 像素的缩略图。`/data/cones` 单独发布 `data/dossier-cache/cones-<提交>.json`；不替换角色资料或数值库。截图中的 21064 卡面只作为该光锥完整图缺失时的后备。
+
+## 终局关卡档案（手动、独立于模拟器数值快照）
+
+- `tools/endgame.py` 从 [Nanoka](https://hsr.nanoka.cc/maze) 公开清单锁定 `hsr.live`。读取 `https://static.nanoka.cc/hsr/{version}/` 下 `maze.json`、`maze_extra.json`、`maze_boss.json` 和 `zh/{maze,story,boss}/{期号}.json`，配合 `monster.json`、`monstervalue.json`、`HardLevelGroup.json`、`EliteGroup.json`。`inputs` 记录每个输入的 SHA-256。三模式详情可从界面各期的 Nanoka 链接核对。这是第三方整理的数据，不是官方服务器日志。
+- 2026-12-28 08:00 后（UTC+8）核查 `4.8`：混沌回忆 46 期、虚构叙事 28 期、末日幻影 23 期，共 722 个常规关卡，另有 16 个额外节点。排除常驻 100、900 和未开放 1038、2029、3024。407 个引用变体中 399 个出现在波次或补位池，另外 8 个只见于底层配置或首领引用。基础模板与实际变体分开记录，技能 ID、首领阶段及关卡说明只作资料展示。
+- [星铁档案馆终局索引](https://myhsr.wiki/endgame) 用于核对日期。1014 补登记 2024-05-13 至 06-24；1034 只核到 2026-08-17 开始，1035 只核到 2026-11-02 结束。117 起点为配置日期，早于开服。3023 的 `live_end` 为 2027-01-28，`end`、[关卡详情](https://hsr.nanoka.cc/boss/3023) 和交叉来源为 2027-02-08，界面保留冲突说明。分期不按 ID 假设先后，日期不足时不标为当前期。
+- 展示估算 = 基础值 × 变体倍率 × 等级难度倍率 × 关卡或补位池强化倍率；速度另加固定修正，韧性按原始值除 3，抵抗叠加难度项；虚构叙事已识别波次能力的第二参数作为额外生命加成。生命按单条基准血量取近似整数，阶段倍率另列。没有对召唤、共享血条、动态加成或关卡脚本做实机结算。历史期数使用这次锁定版本的公共表，不保证和当年完全一致。
+- [HoYoWiki 敌人目录](https://wiki.hoyolab.com/pc/hsr/aggregate/112?lang=zh-cn) 菜单 112：按规范化名称唯一匹配，用真实格式校验静态 PNG/WebP；其余从 [Nanoka 怪物目录](https://hsr.nanoka.cc/monster) 按明确的 `Monster_数字` 图标引用取得缩略图。同模板异名可能共图。只用于本机档案，`enemy-icons.json` 标明各图来源、URL 和摘要。角色图片索引独立；没有从战斗回放中替换原有虚构靶标。
+
+## 战术推演的模型证据与假设
+
+- 模型 2 根据同版离线技能、光锥、行迹、套装和星魂说明逐项登记条件；`combat_rules.py` 的白名单不意味着每一项机制完整。15 个角色中的非零星魂按记录或显式设置计入，先用 `level_up_skills` 修正倍率，再应用受支持的触发。缺少控制、净化、敌方增益或特殊结算时，不把未发生的条件视作已触发。持续伤害按施加时快照近似；多段、召唤物削韧、追击顺序、额外回合与团队光环仍为简化。模型 1 资料不变。
+- P2 的初值、上限、增减和速度取自已锁定技能与行迹参数及模型 2 的显式规则。事件时机、同 AV 优先级、换波重置和阵亡停表是本模型约定；双引擎一致不等于实机验证。只有神君有可执行的召唤行动。`characters.base.skill_inputs` 可读取未注册角色的分级参数，但参数槽位本身不能证明目标、触发条件、削韧或结算顺序。
+- 局部试跑、独立节点筛选、成套偏好与速度充能权重是本工具的搜索策略，不是官方倍率。Rust 模拟的是已登记的 Python 参考模型，不代表条件、星魂或敌方行为已与实机校准。实物分配只使用本次导入清单；未知穿戴者不从历史归属推断。
+- `effects.py` 登记的是模型 1 内已有的 22 个效果键（含预留属性），不是实机效果覆盖率。攻击提升与赐福排他转移，同名刷新覆盖。持续治疗在友方行动开始时触发；击破持续伤害、触电、灼烧按此顺序在敌方回合开始时处理。普通回合结算仅扣减开始时已有且期间未刷新的效果，插入终结技不单独扣时。来源和触发记录只解释模型，不从星魂文案生成规则。
+- `src/combat` 是对上述简化规则的本地数值实现，预计算面板、敌方来伤、逐阶段击破基数取自 Python，不使用外部程序代码或实机数据流。双引擎对照证明的是内部一致性，不是官方结算验证。
+
+- `tactics.py` 读取常规层、星启节点的波次、站位、同场数、补位上限、属性、弱点及阶段倍率。星启三关以额外记录的轮数和目标判定。敌方按速度行动、嘲讽抽单体、按攻击与防御估算伤害。求生反应、低血嘲讽、阵地、蓄能与减伤影响受击，但不代表真实技能脚本。初始半能，普攻 / 战技 / 终结技按 20 / 30 / 5 基础回能，受击和击杀按 10 估算。
+- [4.8 版本公告转载](https://wiki.bittopup.com/zh-CN/starrail/news/47911800) 与档案对照：1037 普攻增伤 50%、每次普攻累加一段，上限 15。真实伤害数值未核实，默认每段 0，允许显式实验值；不解读其余隐藏参数。历史环境不自动套用。
+- 2028 虚构：按 450 AV、三波 1 万 / 1 万 / 2 万的生命进度估算，部分核心与小怪按份额联动。模型 2 记录退场和「狂想」普攻/战技获得的笑点，每点对应额外 2 战意。不知道完整战意和阿哈触发时钟，不加入伤害。3023 末日：2000 AV，击败后估 2000 加剩余 AV，未击败按进度估前 2000 分；坚防按未破韧减半、破韧后翻倍并额外延后 1.5 条行动距离。另计普攻受伤提高 25% 与击破全队提前。模型 2 支持节点 1 气涌如山，节点 2 膏腴之地、牵丝攀藤、博弈战场，节点 3 才藻富赡、披坚执锐；默认无选择。缺少战甲、召唤、荣耀和副战场脚本，未实现的触发不能计为已发生。两模式分数不是官方结算。
+- `planner.py` 以启发式预选、策略试跑、束搜索、可兼容半场重组和低成本光锥替换，在给定种子与预算内查找候选。只对实际执行通过的轴报达标；失败不代表不存在更优解。样例是本机模型记录，不是实机验证。
+
+## 日常同步（优先于下方历史重建步骤）
+
+`star-cli data` 和 Rust 数据服务负责同步与校验。只读本地 PlaySage 的 8 份 JSON、生成的评分 YAML 和清单，另外只计算 6 个参考模块的文件摘要，不执行 Python，也不读取用户覆盖规则或库存。StarRailRes 的 12 张数值表直接跟随 GitHub 默认分支的已解析提交；Fribbels 同样按提交查文件树，仅解析原版角色声明中可验证的 `stats` 和 `parts` 数值，不运行 TypeScript。提交不变时复用已校验的发布表和文件摘要。Fribbels 套装映射和补充目录仍以 PlaySage 为准。各源可能不在同一实装补丁。
+
+手动检查时从 [Nanoka 公开清单](https://static.nanoka.cc/manifest.json) 读取 `hsr.live`（默认）与 `hsr.latest`，仅下载所选渠道的 `https://static.nanoka.cc/hsr/{version}/relicset.json`。记录版本、URL 和原始 SHA-256，校验套装层级、有限数值与模板覆盖；清单本身不提供作者签名。`playsage` 渠道改用本地清单校验过的参数。检查结果保留在管理进程中，准备时复用已检查的参数和锁定的提交。网页不接受自定义下载地址、磁盘路径或脚本。
+
+2026-12-28 检查样例：`live` 4.8 含 65 条套装记录，135 的两档参数列表均为空；`latest` 4.8.51 含 68 条，136、331、332 在当前 65 套目录中没有装备模板。这些是原始参数记录，不代表已实现的战斗效果或实装状态；候选未确认前不会替换当前数据。
+
+首次同步：StarRailRes `47227e0b`、Fribbels `7d2da74a`、PlaySage 2026-10-26 清单中的 Nanoka `4.6.54`。96 份原版角色文件对应 101 个角色 ID。参考 PlaySage `scoring.py` 的预览词条、补齐词条与满级期望分拆分思路，自行按本地实际稀有度、主词条分数及权重实现。未直接沿用其阈值 6.5、自动弃置或强化建议。算法摘要变化表示需要复核，不表示本机算法已经自动移植。
+
+GitHub 文件用对应提交树的 Git blob ID 核对，另记输入及输出 SHA-256；它们用于完整性和可复现性，不是作者签名。`data/releases/<指纹>/snapshot.json` 包含来源信息、输入、输出和参考文件摘要，`data/current.json` 以单次替换保存当前和上一版本。候选目录按内容寻址；保留原表、扩展和历史版本。项目没有后台定时更新。更新器不更新美术、角色战斗脚本或浏览器中的用户设置。
+
+## 实际导入
+
+历史基础快照的来源目录：本地 PlaySage 副本（只读）。采用其 2026-10-26 清单，**不是最新游戏版本声明**。`data/snapshot.json` 记录基础版本、输入 SHA-256、输出 SHA-256 与行数。数值引擎离线运行。没有复制 PlaySage 的 Python、MCP、私有覆盖配置或账号库存。
+
+- 原清单中的八份 JSON 和一份 Fribbels 生成 YAML 已逐文件检查摘要。保留角色成长、遗器模板、主副词条、基础套装、合并目录、Fribbels 套装 ID 和 Nanoka 参数。`catalog.sets` → `sets.json`。原生 62 套，另有 329、330 两套为交叉补充，不推断其实装状态。Nanoka 仅留参数；86 个 active profiles 为配装参考，不读作技能效果。
+- [StarRailRes 锁定提交](https://github.com/Mar-7th/StarRailRes/tree/dbe8cdfcfb0bf657b9fe1cf92d5537f118ccb487)：另取七表。`index_min/cn` 下 characters、character_ranks、character_skill_trees、light_cone_promotions；`index_new/cn` 下 character_skills、light_cones、light_cone_ranks。精简描述、图标和材料字段，保留数值与关联 ID。锁定提交为 PlaySage 原清单所用版本。补充的星魂、行迹表主要用于索引，移除说明后不能只靠数值恢复触发条件。
+- [Fribbels](https://github.com/fribbels/hsr-optimizer/tree/a44c5d3ae2f1ed5907055a16c264bdc2392cf131)、[Nanoka](https://hsr.nanoka.cc/relic)：沿用本地快照，未混入在线新版本。不同来源各自锁定，不保证属于同一实装补丁。
+- 本地第三方数据与源代码分离，默认 Git 忽略整个数据目录。不要将上游代码许可视为素材和全部数据的再分发授权。发布前分别复核来源条款；未下载或打包游戏美术与音频。
+
+## 重建
+
+```powershell
+# 在项目根目录执行。选择与清单匹配的 PlaySage 源目录。
+$source = (Resolve-Path -LiteralPath (Read-Host 'PlaySage 项目根目录')).Path
+cargo run --locked --release -p star-cli -- data import $source --output runs\candidate
+if ($LASTEXITCODE -ne 0) { throw '重建失败，请勿使用旧候选' }
+Get-FileHash runs\candidate\snapshot.json
+```
+
+目标须为空。重建时只接受锁定版本的七份补充表，摘要不匹配则拒绝。可传 `--cache 路径` 使用原始 `index_min-characters.json` 等 `目录名-表名.json` 离线文件。升级前核对 <CodeRef path="crates/infrastructure/src/sync/pinned.rs" symbol="import" /> 和 PlaySage 清单。在新目录核对摘要、ID 与参数语义，运行回归后再切换。
+
+## 图鉴增量与离线库存
+
+在上述快照上另行锁定 [StarRailRes 47227e0](https://github.com/Mar-7th/StarRailRes/tree/47227e0b17da0e97a112c2c0bced77173bac7af8)，核对中文角色、技能、星魂、行迹、成长、光锥、叠影、遗器模板、主副词条与原生套装共 12 表。只将差异写入 Git 忽略的 `data/expansion.json`，不改原表，不引入贴图。新表增加 3 个角色 ID、4 张光锥、32 个遗器模板及 135、329、330 三个原生套装（后两套替换原补充目录记录）。其余 Fribbels/Nanoka 数据仍属原快照，不表示同一游戏版本。目录数量不等同于当前实装内容。
+
+在已重建原表且没有 `expansion.json` 的目录中执行：
+
+```powershell
+$env:STAR_DATA_DIR = (Resolve-Path runs\candidate).Path
+cargo run --locked --release -p star-cli -- data expand
+if ($LASTEXITCODE) { throw '增量重建失败' }
+cargo run --locked --release -p star-cli -- check
+```
+
+可给 `data expand` 追加 `--cache 路径`，从本地 `index_min-*.json`、`index_new-*.json` 重建。输入摘要见 `crates/infrastructure/src/sync/pinned.rs`，增量 SHA-256 见 `crates/infrastructure/src/catalog/mod.rs`。启动时校验增量及对应基础清单，`check` 的 `snapshot` 为原清单时间，`expansion` 为增量提交。未安装增量时可继续使用基础表。旧指纹回放用原始表重算，不把未知指纹当作兼容。
+
+离线文件接口参考 [HSR-Scanner 输出说明和样本](https://github.com/kel-z/HSR-Scanner) 和 [MiHoMo 原始模型](https://github.com/Mar-7th/mihomo.py/blob/fbc7d9ec65e9bbcf70b1d962bd02342f03e2bdbc/mihomo/model.py)。仅按字段实现数据适配，不内置扫描器、不拉取 UID，不将公开样本当作用户库存。仓库示例为自行构造的 v4 输入。
+
+[Reliquary Archiver v0.21.0 的导出定义](https://github.com/IceDynamix/reliquary-archiver/tree/v0.21.0/src/export/fribbels)：只兼容其离线 Fribbels v4 JSON。`exporter.rs` 标记来源为 `reliquary_archiver`；`models.rs`、`converters.rs` 确认光锥、遗器字段和副词条档位含义。未引入该程序或任何采集依赖。
+
+## GitHub 调研：参考设计，不引入其运行依赖或源码
+
+| 仓库 | 本次参考与后续价值 |
+|---|---|
+| [FateSky12/hsr-sim](https://github.com/FateSky12/hsr-sim) | 确定性随机数、事件回放、固定数据版本和分层校准。优先对照多段与角色机制覆盖标记。 |
+| [Oereor/HSR-Battle-Simulator](https://github.com/Oereor/HSR-Battle-Simulator) | 参战配置内嵌回放、数据再生成校验、限预算搜索。当前只做本项目自有回放格式，不保证互通。 |
+| [ZSim-Dev/SRSim](https://github.com/ZSim-Dev/SRSim) | Python 行动轴、决策、动作和伤害模块分工。适合核对最小事件序列。 |
+| [pzc2004/HSR_Nous](https://github.com/pzc2004/HSR_Nous) | 区分配置、状态、规则；后续可借鉴其对数据错误与顺序歧义分别验证的设计。 |
+| [绯绯狐工具箱 2.0.0](https://github.com/Ca5tor1ce-vesna/feifeifox-toolbox/releases/tag/v2.0.0) | 在临时副本中以自带绯英队观察行动卡、改招、手动接管、撤销及候选对比。只参考用户可见的交互，不推断内部算法，不依赖其程序、资源或存档格式。 |
+
+绯绯狐便携版界面实测：混沌「漆黑残响」其十二上半，自带示例显示 277.9 AV。将绯英首个可选战技改普攻后为 233.8 AV，继而运行一次 10 秒自动排轴，界面显示尝试 543 种、候选 213.4 AV。该次观测不是游戏实测，也不能推断搜索策略、确定性或跨工具性能。我们的实现独立使用 `Rotation.choices/step`、`planner.beam` 和整关复核，不把该数值作为校准目标。
+
+## 可视化素材
+
+`ui/arena.webp` 与 `ui/enemy.webp` 是原有雪原战场和虚构试验靶示意图，不表示游戏角色。已移除全部生成的角色头像及其图集。
+
+### 官方角色资料入口
+
+[HoYoWiki 中文角色目录](https://wiki.hoyolab.com/pc/hsr/aggregate/character?lang=zh-cn)（菜单 104）：历史索引（公开版 `ui/wiki-icons.json` 为空） 按中文名、命途、战斗属性以及既有页面编号匹配 101 个角色 ID、96 个条目，记录目录 `icon_url`，不打包图片。手动同步时，`tools/wiki_avatars.py` 可通过可选的 Playwright Chromium 打开公开目录、读取分页 JSON；只为名称、命途与属性唯一匹配的普通角色更新静态 PNG 地址。目录不可用或无法唯一匹配时使用已有记录，不猜测新角色。
+
+缓存只接受指定 HoYoverse 图片域名，不跟随重定向。限制每张 2 MiB，校验 PNG 头、尺寸和分块 CRC，按 SHA-256 去重，最后替换 `data/avatar-cache/index.json`。单张失败时保留已校验的旧缓存。缓存用于本机静态图鉴、战斗记录列表与数据报表，和浏览器内的个人图片、数值快照独立。官方目录不是游戏实装清单或再分发授权声明。
+
+91 个条目为静态 PNG。其余 5 个开拓者条目共用男女切换的 GIF，图鉴仅引用官方图片服务输出的静态 PNG。已核对首帧性别：同谐为星，其余四个命途为穹。缺少对应性别独立图的 8002、8004、8005、8008、8010 共用同一主角其他命途的静态头像，并在提示中标注。战斗动画不加载这些链接。

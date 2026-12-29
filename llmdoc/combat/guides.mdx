@@ -1,0 +1,32 @@
+---
+description: "攻略导入与应用：核验原文、编译文件、版本指纹、队伍专用方案与配装分支。"
+kind: guide
+relations:
+  requires: [combat/equipment.mdx]
+  related: [runtime/contracts.mdx, combat/admission.mdx]
+code:
+  paths:
+    - crates/infrastructure/src/guides/**
+    - crates/application/src/guides/**
+    - crates/application/tests/guides.rs
+    - tests-rust/guide-http.cjs
+---
+
+# 攻略导入成功，为什么服务仍读不到
+
+`star-cli guides import` 生成新文件，不会替已经运行的服务更改 `STAR_GUIDE_FILE`。先对比导入进程和服务进程使用的数值目录与攻略路径。路径、编译结果摘要、来源摘要和快照必须同时匹配。
+
+先在[导入攻略](../reference/api.mdx#导入攻略)的终端里检查 `guides list`。如果能看到方案数量而网页仍报错，优先检查启动服务时的环境，而不是反复导入。
+
+## 按失败阶段定位
+
+1. **原文不匹配**：加载器只接受锁定的 JSON 或 HTML 中指定的 `archive-data` 内容。先检查输入是否是核验原文，而不是导出的编译结果。不要执行页面脚本或修改摘要。
+2. **导入失败**：核对原始角色映射、套装、当前快照和输出文件是否已存在。导入不覆盖旧文件。
+3. **目录不可用**：直接向本机服务的 `/guides/list` 发送 `{}`。缺文件或版本不匹配会返回 503。先解决目录读取，再排查计算。
+4. **应用失败**：从本次目录回传 `release` 和 `digest`。单角色选择 `build` 或 `team` 之一。索引从 0 起；多个配装分支需显式指定 `branch`。优化时使用预览给出的 `combination`，不要把分支号当作组合号。
+
+`/guides/apply` 计算候选，不写入真实库存。分配出一套四人装备，不等于该模型已准入这四人，更不代表已经通关。服务能读到方案后，按[攻略试穿](../guide/inventory.mdx#查技能与按攻略试穿)核对预览。
+
+<CodeRef path="crates/infrastructure/src/guides/mod.rs" symbol="load" />
+<CodeRef path="crates/application/src/guides/mod.rs" symbol="apply" />
+<CodeRef path="tests-rust/guide-http.cjs" />

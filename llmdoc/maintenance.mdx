@@ -1,0 +1,113 @@
+---
+description: "llmdoc 维护流程：阅读、检索、按任务写作、源码映射、自动检查和 Git 修订。"
+kind: guide
+relations:
+  related: [start.mdx, guide/development.mdx]
+code:
+  paths:
+    - AGENTS.md
+    - llmdoc.probes.json
+    - tools/check_docs.py
+---
+
+# 阅读和维护太卜司文档
+
+只想了解怎么用？打开[文档首页](start.mdx)，按任务选一篇即可。文件开头两条 `---` 之间是检索元数据，读正文时可以跳过。
+
+所有正式说明只在 `llmdoc/` 写一份。根 README 负责导航，根 AGENTS 只规定协作流程。支持项目指令的 Agent 应在接到任务时读取它；已打开的会话请显式重读。它不是自动执行的钩子。
+
+## 用浏览器或终端阅读
+
+在仓库根目录打开 PowerShell。以下简写只在当前终端生效，使用 [llmdoc](https://github.com/TokenRollAI/llmdoc) 3.9.0，不需要全局安装。首次使用可能联网；缓存齐全后可将 `--prefer-offline` 换为 `--offline`。
+
+```powershell
+function ldoc { npm.cmd exec --yes --ignore-scripts --prefer-offline --package=@tokenroll/llmdoc@3.9.0 -- llmdoc @args }
+ldoc serve
+```
+
+在浏览器打开终端显示的本机地址，选择 `start.mdx`。按 Ctrl+C 停止阅读器。它不启动战斗服务，也不需要游戏数据。
+
+不需要网页时，任选一条命令：
+
+```powershell
+ldoc tree --docs
+ldoc search '角色准入' --limit 3
+ldoc context --files crates/engine/src/search.rs
+ldoc show combat/replay.mdx
+```
+
+`search` 按文字查找，不调用语言模型。`context` 应把这个搜索文件定位到行动轴复算，并列出架构和准入两个前置页。`show` 直接显示正文。
+
+## 决定要改哪一页
+
+1. 查 `git status --short`，确认哪些文件属于自己的任务。已有账本时用 `ldoc delta` 查看影响范围；共享工作区的结果可能包含其他人的修改。
+2. 对相关文件执行 `context`。先读前置页，再对照代码、界面和测试。没有匹配时先找已有主题，补它的 `code.paths`。
+3. 用[变更对照表](guide/development.mdx#维护文档)找要同步的页面。只改内部组织且读者用法、规则、证据和映射均不变时，无需改正文。
+4. 写入前重读该页，合并并行更新。共享入口和账本由同一个维护者串行更新。不要把旧报告中的计划当作现行事实。
+
+## 按读者的问题组织正文
+
+参考 [Microsoft 分步说明写作指南](https://learn.microsoft.com/en-us/style-guide/procedures-instructions/writing-step-by-step-instructions)。先告诉读者能完成什么、适用于哪个版本。再给最短路径，最后给实现依据。一个主题只保留一个权威解释，其他页直接链接到该节。
+
+| 读者的问题 | `kind` | 推荐顺序 |
+| --- | --- | --- |
+| 我该怎么做？ | `guide` | 前提 → 编号步骤 → 成功标志 → 失败时如何恢复 |
+| 为什么没成功？ | `guide` | 现象 → 检查方法 → 处理 → 如何确认恢复 |
+| 为什么这样设计？ | `architecture` | 目标 → 数据流 → 负责模块 → 取舍 → 验证方法 |
+| 算法怎么选方案？ | `architecture` | 输入 → 候选生成 → 比较方法 → 成本与局限 → 反例 |
+| 这个字段或公式是什么意思？ | `reference` | 定义和单位 → 示例 → 边界 → 证据 |
+| 某次实验说明了什么？ | `reference` | 结论和适用版本 → 条件 → 方法 → 结果 → 局限和复验材料 |
+
+- 用一个一级标题。小标题写具体任务，例如“打开本机回放”，不要只写“功能介绍”。尽量每步只做一个动作，把会清空数据的提醒放到操作之前。
+- 按钮用粗体，字段和命令用代码格式。首次出现的术语用中文解释。不同选项用表格比较；公式要写单位，给一个可复算的例子。
+- 例如，不写“检查 verified 与 passed”，而写“复算成功只表示能重放。要判断是否通关，请查看目标是否达成。”技术字段和源码引用放在说明之后。
+- 报告只记录当轮验证，注明模拟、实测或推断。保留原始输入、指纹与限制，链接已有 JSON 或 CSV。不要把个人库存、凭据、本机截图或私有目录带入仓库。
+
+## 添加或移动主题
+
+优先改现有页面。只有独立任务缺少说明时，才执行 `ldoc new 主题/文件.mdx --kind guide --description '读者要解决的问题'`。自动生成的页面不等于已经验证。
+
+1. 页面放在根目录或一层主题目录下，不建 `index.mdx`。接近 150 行时优先按独立任务拆分，保留原有章节入口。
+2. YAML 的 `description` 用一句话说明用途。`code.paths` 写仓库相对路径或窄范围模式，不要用全仓通配符消除未映射提示。
+3. `relations.requires` 只列必读前置页，`related` 列补充页。两者相对 `llmdoc/` 根；正文链接相对当前页。
+4. 用 `<CodeRef path="仓库相对路径" symbol="符号名" />` 标记实现依据。`symbol` 可以省略。指向文档目录外的 JSON、CSV 等材料也用 CodeRef，不要用跨目录 Markdown 链接。命令示例用围栏隔开，临时调查放在已忽略的 `.llmdoc-tmp/`。
+5. 从首页或已有主题链接到新页，补充检索问题、文件归属和反例。改名优先用 `ldoc mv`，复查锚点和探针。已有账本但手写新页尚未登记时，由账本维护者用 `ldoc adopt 主题/文件.mdx` 登记。
+
+## 验证同一套文档
+
+在仓库根目录运行。静态检查只需 Git 和 Python 3.11 以上；完整检查还需要 Node.js、npm 和已缓存的固定版本 CLI。
+
+```powershell
+python -B -X utf8 tools/check_docs.py --full
+```
+
+| 发现的问题 | 怎么处理 |
+| --- | --- |
+| 本地链接、锚点、源码路径或接口清单错误 | 去掉 `--full` 单跑静态检查，按文件和行号修复 |
+| `validate` 报错 | 核实元数据、依赖、页面登记和修订账本 |
+| `eval` 排名或归属错误 | 用 `ldoc search` 或 `context` 复现，优先改标题、正文或映射，不放宽断言掩盖问题 |
+| 出现未映射源码 | 给真正负责该逻辑的页面补映射，并用具体文件添加探针 |
+
+通过检查不代表正文永远正确，也不代替业务测试。HTTP 字段变更另按[契约校验环境](reference/revisions.mdx#契约校验环境)验证。
+
+## 管理 Git 修订
+
+先运行 `ldoc status` 和 `ldoc delta`。账本中的 `validatedRevision: null` 表示没有已确认的修订，不能把结构验证成功写成所有行为均已验收。
+
+仅在新仓库已经有经审查的 Git 提交、没有账本且已获初始化授权时执行一次：
+
+```powershell
+git rev-parse --verify HEAD
+if ($LASTEXITCODE -ne 0) { throw '先建立经审查的项目基线' }
+if (-not (Test-Path llmdoc\meta.json)) { ldoc init-state }
+ldoc validate
+ldoc status
+```
+
+没有首次提交时仍可检索、定位和运行 `ldoc eval`。不要复制别处的账本、手填修订号或为消除提示自动提交。只有经审查且明确获得提交授权后，才由指定维护者完成修订确认。
+
+## 维护依据
+
+<CodeRef path="AGENTS.md" />
+<CodeRef path="llmdoc.probes.json" />
+<CodeRef path="tools/check_docs.py" />

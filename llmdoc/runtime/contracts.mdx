@@ -1,0 +1,46 @@
+---
+description: "接口联调与开发代理：定位 HTTP 403、404、422、503，区分服务契约、代理和界面。"
+kind: guide
+relations:
+  requires: [architecture.mdx]
+code:
+  paths:
+    - contracts/v1/**
+    - crates/server/src/main.rs
+    - crates/server/src/tests.rs
+    - frontend/dev/bridge.ts
+    - frontend/src/api/**
+    - tests-rust/check-contract.cjs
+---
+
+# 开发代理与接口联调：为什么直连成功，网页却不可用
+
+先用[接口参考](../reference/api.mdx) 的同源请求核对 Rust 服务，再核对 Vite 的 `paths`，最后看客户端和组件。三者分别回答“服务是否接受”“开发时是否转发”“用户能否操作”。开发界面的失败不能直接归因于计算引擎。
+
+## 从响应区分开发代理与服务错误
+
+1. 查看终端打印的主机和端口。`/lab/`、`/data/`、`/guides/` 与 `/combat/data` 要求同源 Origin。403 先查请求来源，不要开放通配跨域。
+2. 服务直连成功而开发地址失败，比较 `frontend/dev/bridge.ts` 与 `contracts/v1/openapi.json`。RC.4 的 26 条 POST 均已列入代理，包括 `/combat/data`、`/guides/list` 和 `/guides/apply`。代理只转发允许的本机路径。
+3. 422 先保留原指令、配置和 `pin`，核对错误步号与 `choices`。503 要区分代理连不上进程、数据加载失败和当前模型不支持。
+4. 验证修改时分别执行 `node contracts/v1/build.cjs --check`、`node tests-rust/check-contract.cjs` 和真实客户端测试。契约样例默认不连接服务。
+
+## 核对新版工作台请求
+
+- 网页首屏向 `/lab/options` 显式提交 `{"model":4}`；直连提交 `{}` 得到模型 2 是正常行为。若网页打不开，先用相同请求体和相应地址的同源 `Origin` 比较 `pin` 与 `roster`，不要改写指纹。
+- **角色 → 详情 → 技能** 请求 `/combat/data`，按角色、星魂与快照校验。**攻略** 先读 `/guides/list`，再向 `/guides/apply` 回传 `release`、`digest`、`branch` 和 `build` 或 `team` 之一，操作为 `preview`。仅攻略失败时先查本机文件及版本；切换角色会取消旧请求。
+- **按攻略试穿并预览** 只生成草稿。静态预览走 `/panel`，确认开局才走 `/lab/run`。回放导入同样由 `/lab/run` 复算；只读步骤检查走 `/lab/axis`。见[新版工作台](workbench.mdx)。
+- **P** 用 `/lab/plan` 搜轴；**R** 用 `/lab/axis` 的 `inspect`、`replace`、`insert`、`optimize` 检查或预览。播放前缀、采纳与撤销用 `/lab/run`，不把检查快照当作新战场。搜索等待由视图取消，过期响应不提交。
+- **B** 主动读取 `/inventory` 或 `/data/stock-list`、`/data/stock-preview`，核对活动版本。评分、单人优化、跨队分配分别用 `/score`、`/optimize`、`/lab/allocate`；攻略另走 `/guides/apply` 的 `score`、`retain`、`optimize`、`team`、`allocate`。逐档实战另调 `/lab/plan`。
+- 开发代理另外仅转发四条预设 GET：`/duo`、`/multihit`、`/lab-stars.json`、`/lab-zero.json`。前两者由 `/run` 演练；后两者按原 `pin` 打开。图鉴说明 `assets/dossier-text.json` 是 Vite 生成的同源静态文字，不是新 Rust 接口，也不包含图片。
+
+<CodeRef path="frontend/src/api/client.ts" symbol="ApiClient" />
+
+## 修改契约和开发代理的顺序
+
+从 `g1.json` 兼容基线和生成器跟踪字段，不手改生成结果来绕过校验。同步核对错误响应、正反例、客户端 schema、代理、调用方和文档。新增 HTTP 路径不自动获得网页入口。
+
+<CodeRef path="crates/server/src/main.rs" symbol="dispatch" />
+<CodeRef path="frontend/dev/bridge.ts" symbol="bridge" />
+<CodeRef path="contracts/v1/build.cjs" />
+
+[完整检查](../maintenance.mdx#验证同一套文档)会核对文档、OpenAPI、Rust 路由和代理清单，并验证检索。请求体语义仍需单独执行契约测试。

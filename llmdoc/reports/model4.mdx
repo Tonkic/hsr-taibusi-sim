@@ -1,0 +1,60 @@
+---
+description: "模型 4 首轮验收：101 个角色 ID 和搜索分支对照。离线模拟记录，不作为当前版本的实机结论。"
+kind: reference
+relations:
+  related: [combat/model4.mdx, guide/playback.mdx]
+code:
+  paths:
+    - tests-rust/replays/model4-1037-1-seed7.json
+---
+
+# 模型 4 首轮验收：101 个角色 ID 和搜索分支对照
+
+**本批结论：** 101 个出战 ID 的自然开局与 2114 次受控动作通过当轮检查。这能验证复现性，不能验证每个倍率都与实机一致。
+
+> 后端首轮验收，文中有关前端是否接入的说明只适用于当时。现在请查[工作台](../runtime/workbench.mdx)。 以下“当前”“本轮”均指这份报告的记录时间，不代表后来构建的验证结果。
+
+[模型与适用范围](../combat/model4.mdx) · [打开回放](../guide/playback.mdx) · [其他报告](../start.mdx#查看实验与验收记录)
+
+## 如何调用
+
+本机同源 POST `/lab/options`，JSON 为 `{"model":4}`。从响应取 `pin`，不要拼接旧 pin。`/lab/run`、`/lab/plan`、`/lab/axis`、`/lab/allocate` 仍使用原路径。固定队请求示例（将占位符换成实际值）：
+
+```json
+{"pin":"<options.pin>","period":"1037","floor":1,"scope":"upper","budget":"fast","teams":[[{"id":"1512"},{"id":"1507"},{"id":"1407"},{"id":"1503"}]]}
+```
+
+规划后用返回的 `teams` 和 `lines` 复算，保留同一 pin、库存和战斗配置。手动操作只提交当前 choices 中的指令；部分变招由形态决定，饮月仍有 `basic1/2/3`。查看 `party[].mechanics`、`spCap`、`punchlines` 和 `ahaEta`。`companionEta` 与 `deadlineEta` 分属伙伴行动和状态到期。`/guides/apply` 的 `missingModel4` 仅说明角色资格，不表示能过关。
+
+模型 1/2/3 分别保留 14/15/20 个 ID；空 options 仍是模型 2，不会自动升级旧档。模型 4 为 101 个 ID（含五组男女开拓者），并非 101 种互不相同的机制。自动配队须显式缩小到不超过 20 名候选。前端接入需要主动选取模型 4，不在本次后端变更内。
+
+模型 4 固定队省略 `pool` 时只编译 `teams` 里的成员；库存模式只需为上场成员提供 `worn`。显式传 `pool` 则要为池内每个角色提供装备。修复前省略该字段会错误地要求全部 101 份装备。另一项反例把三月七 E1 的读取回调换成瓦尔特，修复后整批拒绝且保留原有 20 人。`combat_data::complete_and_rank_adjusted` 逐档对照已链接技能与图鉴；冻结表明确为饮月三档强化普攻分别提供 E3 加级，不将同一行迹下的所有技能无条件一起升级。
+
+## 依据与范围
+
+- `Lixiang-code/hsr-teamlab`，`7c1cfdbf785c88a90d6ecb6b142c1ae79a6184a9`：`profiles.ts`、`penacony.ts`、`amphoreus.ts`、`planarcadia.ts`、`memosprite.ts`、`elation.ts` 等，参考资源门槛、事件、时钟和欢愉基数。`pzc2004/HSR_Nous`，`43c518ced9e4d1c8b5bd8ae1f160f4539d345451`：`data/library/characters/` 模板作交叉核验。两项 MIT 声明见 `crates/engine/MODEL4-NOTICES.txt`，随包复制。不执行外部模板，不把参考仓库作为线上数据源。
+- `crates/application/src/content/roster4.rs` 逐 ID 列出 81 项新增绑定、目标、所需参数长度、额外技能 ID 和机制范围。`crates/infrastructure/src/catalog/mod.rs` 从本地原版树选级；`crates/engine/src/rules/` 以语义规则执行。冻结数值指纹 `56ac996a1750fc410e0b374a433a52739657bcd3df2d02160b983f9ae93667f4`，终局指纹 `035aaf54261ba322e9b80c8cd5990837116ec24049794805afe8f9312e32f783`。
+- 本轮是可执行的**原版核心近似**。E0–E6 选级和动作覆盖不等于特殊星魂全部生效；查看 `coverage.missing` 和 `warnings`。不合并强化树，不为缺失参数或等级补造表行。秘技、控制与净化、多个同类增益/护盾共存、独立忆灵受击与死亡、变身和时钟同刻优先级、随机分布、连续行动、多段削韧、追击递归、部分条件装备和特殊联动仍不完整。伙伴以主人的运行状态和时钟建模，并非额外完整队员。欢愉按独立基数计算，直播互动、盲盒与额外时刻按本模型简化。对照资料本身也有近似；未进行官方逐伤害校准。
+
+## 验证方法
+
+仅指向隔离的冻结数据副本 `STAR_TEST_DATA`、空目录 `HSR_EXPORT_DIR` 和已核验的本机 `STAR_GUIDE_FILE`。攻略测试使用合成库存，不读取个人装备。安装包不带第三方攻略。开发验收使用 Node/Ajv，不属于生产运行依赖。
+
+```powershell
+cargo test -p star-application --locked --offline --lib tests::model4 -- --include-ignored --nocapture
+cargo test -p star-application --locked --offline --test guides -- --include-ignored --nocapture
+cargo build --workspace --locked --offline --release
+# STAR_TEST_BIN 为上述 release 目录；未采集图鉴时不要设置 STAR_TEST_LIBRARY。
+$env:STAR_TEST_GUIDE_HTTP='1'
+node contracts\v1\build.cjs --check
+node tests-rust\check-contract.cjs
+```
+
+- `every_kit_acts_and_forks`：固定靶、指定行动窗口和满资源，101 ID × 7 档 × 3 主动动作，扣除饮月无独立战技的 7 项，共 2114 次。比较普通和搜索分支的伤害、生命、能量、效果、资源、可选动作、AV 和 RNG。这是确定性校验，不是技能倍率的独立真值。
+- `every_member_acts_from_natural_opening`：不改行动人、血量、能量或敌人，逐 ID 与一名生存队友组队，101 场均要求本人出招、规划验证、非进行中结局、普通回放状态一致。其余定向用例核验三月七盾量与反击、零/双耗点、特殊资源和门槛、变身结束、伙伴时钟、护命、引爆、超击破、欢愉独立基数等。三月七初次反例中同刻队友先于敌人行动，已错开测试距离并直接验算受击后剩余盾值。
+- `every_team_is_a_physical_proposal`：59 队各自 24 件遗器、4 张光锥互斥分配，1037 第一层上半、fast，逐队规划、普通回放和末步 inspect；模型 3 第 39 队仍是 6 金 16 步。仅验证该配置，不是攻略评级、最高层通关或最优性证明。
+- `tests-rust/guide-http.cjs`：真实回环服务、37 次请求；验证模型覆盖、旧 pin 拒绝、攻略操作、固定队规划与回放。浏览器三视口使用冻结的阶段 dist，验证原有操作链，不代表新角色选择界面已交付。未切换正式入口或活动数据。
+
+## RC.4 本轮结果
+
+格式检查、严格 Clippy、release 构建和全工作区 86 项测试通过，0 失败、0 忽略。历史对照 1675 个 HTTP 响应、6596 帧未取整状态、119 场经典；模型 4 自然开局 101/101，受控动作与搜索分支 2114/2114。59 支攻略队在上述特定测试关卡均为 `win`。真实图鉴、37 个在线程内启动的本机服务请求、1440/390/320 三视口和不带 dist 的打包测试通过。带阶段 dist 的主包和恢复包各 46 项，清单 SHA-256 均为 `14AC117351EAC01C19831796668D201ADE6B68A6174F96EB00C19F4D293F49BC`。空 PATH 与离线策略不等同于独立、物理断网的 Windows 验收。

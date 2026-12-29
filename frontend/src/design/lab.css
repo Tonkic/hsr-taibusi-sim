@@ -1,0 +1,16 @@
+.lab,.lab form,.lab fieldset,.lab .brief{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.lab fieldset{border:0;margin:0;padding:0}.lab fieldset:disabled{opacity:.75}
+.lab .brief{padding:14px;background:linear-gradient(125deg,#203857,#15253d);border:1px solid #40597a;border-radius:5px 18px 5px 5px}
+.lab .verdict{border-color:#427c8e;background:linear-gradient(120deg,#163744,#122538)}.lab .verdict strong{font-size:17px}
+.lab .stripline{border-left:2px solid #508492;padding:6px 10px;background:#182942;line-height:1.7}.lab .stripline b,.lab .statline{color:var(--cyan)}
+.lab :is(h3,p,.secondary){margin:0}.lab p,.lab small,.lab summary{line-height:1.65}.lab h3{margin-top:7px}.lab summary{padding:9px 0}.lab details{border-block-start:1px solid #a9c6ed29;min-width:0}.lab details[open]>:not(summary){margin-bottom:9px}
+.lab label{display:grid;grid-template-columns:minmax(65px,auto) minmax(0,1fr);gap:9px;align-items:center;color:var(--sub);font-size:14px}
+.lab :is(select,input,textarea){width:100%;border:1px solid #465d79;background:#0c182b;font:inherit;color:var(--ink);border-radius:6px;min-width:0;min-height:41px;padding:6px 9px}.lab textarea{resize:vertical;min-height:88px}
+.lab label:has([type=checkbox]){display:flex;min-height:38px;cursor:pointer}.lab input[type=checkbox]{width:17px;height:17px;min-height:0;flex:none;accent-color:var(--cyan)}
+.lab button:not(.primary){background:#1b2f48;border:1px solid #445c79;padding:3px 9px;font-size:14px}.lab button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+.lab .pair,.lab .pool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:center}.lab .pair>*{min-width:0}
+.lab .pool,.lab .commands{max-height:32dvh;overflow:auto;overscroll-behavior:contain;background:#0a172a;padding:6px 10px;border-radius:7px;scrollbar-width:thin}.lab .commands{padding-left:45px;margin:0;line-height:2}.lab .commands li::marker{color:var(--sub)}
+.lab .pool label:has(:checked){color:var(--cyan)}.lab .pool{gap:1px 6px}.lab .pool label{font-size:13px}.lab .muted{color:var(--sub);font-size:13px}
+.lab .stripline label{margin-top:6px}.lab .row{display:flex;gap:6px;align-items:center}.lab .row>*{min-width:0}.lab .row button{flex:none}.lab .row select{flex:1}
+.lab pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40dvh;overflow:auto;color:var(--sub);font:13px/1.6 Consolas,monospace}
+@media(max-width:400px){.lab .brief{padding:10px}.lab,.lab fieldset{gap:9px}.lab label{font-size:13px}.lab button:not(.primary){padding-inline:6px;font-size:13px}}

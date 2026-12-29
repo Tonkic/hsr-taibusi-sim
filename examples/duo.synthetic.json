@@ -1,0 +1,12 @@
+{
+  "source": "synthetic",
+  "reference": "Rounded simulation baseline for duo.json, seed 7; not game measurements",
+  "checks": [
+    {"kind": "panel", "actor": "1002", "field": "atk", "observed": 1320.88, "tolerance": 0.005},
+    {"kind": "cast", "actor": "1002", "action": "skill", "occurrence": 1, "field": "av", "observed": 70.606, "tolerance": 0.0005},
+    {"kind": "damage", "actor": "1002", "action": "basic", "occurrence": 1, "crit": true, "field": "amount", "observed": 1270.31, "tolerance": 0.005},
+    {"kind": "damage", "actor": "1002", "action": "basic", "occurrence": 2, "crit": false, "field": "amount", "observed": 691.89, "tolerance": 0.005},
+    {"kind": "break", "actor": "1002", "occurrence": 1, "field": "amount", "observed": 5382.22, "tolerance": 0.005},
+    {"kind": "heal", "actor": "1105", "target": "1105", "occurrence": 1, "field": "amount", "observed": 622.81, "tolerance": 0.005}
+  ]
+}

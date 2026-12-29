@@ -1,0 +1,31 @@
+{
+  "elements": {
+    "Wind": ["风", "#74e6c7"], "Physical": ["物理", "#dadeef"],
+    "Fire": ["火", "#fe9586"], "Ice": ["冰", "#83ccff"],
+    "Thunder": ["雷", "#cf9aff"], "Imaginary": ["虚数", "#f3d280"], "Quantum": ["量子", "#969fff"]
+  },
+  "paths": {
+    "Warrior": "毁灭", "Rogue": "巡猎", "Mage": "智识", "Shaman": "同谐", "Warlock": "虚无",
+    "Knight": "存护", "Priest": "丰饶", "Memory": "记忆", "Elation": "欢愉"
+  },
+  "slots": [
+    ["Head", "HEAD", "头部", "51"], ["Hands", "HAND", "手部", "52"],
+    ["Body", "BODY", "躯干", "53"], ["Feet", "FOOT", "脚部", "54"],
+    ["Planar Sphere", "NECK", "位面球", "55"], ["Link Rope", "OBJECT", "连结绳", "56"]
+  ],
+  "stats": {
+    "HPDelta": ["生命值", "HP", "flat"], "AttackDelta": ["攻击力", "ATK", "flat"],
+    "DefenceDelta": ["防御力", "DEF", "flat"], "SpeedDelta": ["速度", "SPD", "flat"],
+    "HPAddedRatio": ["生命值", "HP_", "ratio"], "AttackAddedRatio": ["攻击力", "ATK_", "ratio"],
+    "DefenceAddedRatio": ["防御力", "DEF_", "ratio"], "SpeedAddedRatio": ["速度", null, "ratio"],
+    "CriticalChanceBase": ["暴击率", "CRIT Rate", "ratio"], "CriticalDamageBase": ["暴击伤害", "CRIT DMG", "ratio"],
+    "StatusResistanceBase": ["效果抵抗", "Effect RES", "ratio"], "StatusProbabilityBase": ["效果命中", "Effect Hit Rate", "ratio"],
+    "BreakDamageAddedRatioBase": ["击破特攻", "Break Effect", "ratio"], "HealRatioBase": ["治疗量", "Outgoing Healing Boost", "ratio"],
+    "SPRatioBase": ["能量恢复效率", "Energy Regeneration Rate", "ratio"], "ElationDamageAddedRatioBase": ["欢愉度", null, "ratio"]
+  },
+  "actions": {"basic":"普攻", "skill":"战技", "ult":"终结技"},
+  "events": {
+    "cast":"施放", "damage":"直接伤害", "break":"弱点击破", "regen":"持续治疗", "heal":"治疗",
+    "dot":"持续伤害", "incoming":"敌方攻击", "energy":"能量", "slow":"减速", "expire_slow":"减速结束", "recover":"韧性恢复"
+  }
+}

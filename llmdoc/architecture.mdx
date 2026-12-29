@@ -1,0 +1,102 @@
+---
+description: "新旧入口选择：hsr-viewer、star-server、开发端口与运行包的边界。"
+kind: architecture
+code:
+  paths:
+    - Cargo.toml
+    - Cargo.lock
+    - .gitignore
+    - crates/application/Cargo.toml
+    - start-viewer.cmd
+    - ui/definitions.json
+    - ui/wiki-icons.json
+    - crates/application/src/lib.rs
+    - crates/domain/src/lib.rs
+    - .gitattributes
+    - frontend/index.html
+    - frontend/vite.config.ts
+---
+
+# 运行入口与新版架构
+
+[文档首页](start.mdx) · [接口与模型](reference/api.mdx) · [构建与测试](guide/development.mdx) · [旧版架构](legacy/architecture.mdx)
+
+当前只有 Rust 业务入口。旧版 `hsr-viewer` 与 Python 工作进程已退役，旧版说明仅用于[复核历史基线](runtime/legacy.mdx#恢复历史基线)。
+
+| 入口 | 执行边界 | 最短定位路径 |
+| --- | --- | --- |
+| 根 `cargo run` | `star-server`，源码默认 18765 | `crates/server/` → `crates/application/` → `crates/engine/` |
+| `start-viewer.cmd` | `star-server`，默认 8765，打开浏览器 | 优先 `bin/star-server.exe`，否则用 Cargo；需要已构建的前端 |
+| `npm.cmd run dev` | 新版 Svelte 工作台，15173 代理到 18765 | `frontend/src/` → `frontend/dev/bridge.ts` → `crates/server/` |
+| `npm.cmd run dev:mock` | 15174 的模拟页面 | 只验证样例交互，不能证明真实服务已通过 |
+| 解压后的 `star-server.exe` | 新版完整包默认 8765，仅后端包默认 18765 | 先核对包清单、实际监听地址和是否有 `dist/index.html` |
+
+根 Cargo 工作区 <CodeRef path="Cargo.toml" /> 默认选择服务。命令行指定 `-p star-cli`，测试全部包指定 `--workspace`。预编译包与模拟页面见[云端构建与浏览器测试](guide/cloud.mdx)。
+
+`crates/domain` 定义共用的 ID 和属性类型。公开版不启动游戏，不连接玩家账号。
+
+## 选对证据
+
+- 界面能做什么：看实际组件、事件处理和代理允许列表，不从后端路径反推。
+- 请求能表达什么：读当前 OpenAPI 和运行中的服务。HTTP 修订、战斗模型与数值版本互相独立。
+- 结果是否可信：区分合成回归、跨引擎对照和实机证据。前两类通过不证明第三类。
+
+操作步骤见[首次安装](guide/setup.mdx)、[新版工作台](runtime/workbench.mdx)和[旧版手册](legacy/manual.mdx)。历史任务书描述计划，不用作当前功能清单。
+
+<CodeRef path="start-viewer.cmd" />
+<CodeRef path="crates/server/src/main.rs" symbol="main" />
+
+## 一次手动行动如何结算
+
+```text
+选择动作 → 工作台提交指令 → 本机服务检查请求 → Rust 引擎结算
+              ↑                                 ↓
+       只接受匹配的结果 ← 应用层返回战场状态和下一步可选动作
+```
+
+1. 工作台向 `/lab/options` 请求关卡、队伍和版本指纹 `pin`。默认从首个有楼层的混沌分期首层开始，目标为通关，种子为 7。
+2. 每队分别保存自己的指令。页面从可选动作 `choices` 里取出玩家的选择，提交配置和指令，不提交自行计算的伤害或终态。
+3. 本机服务核对回环地址、来源、请求体和路由。开发时 Vite 只转发允许的请求；完整包由服务直接提供静态页面。
+4. 应用层检查模型、数据指纹和指令，组装关卡与队伍，再调用 Rust 引擎结算。
+5. 应用层把结果转换成页面能显示的战场状态。检查某一步只返回当时的快照，不会改写原指令。
+
+**为什么不直接修改战场？** 同一批指令可能触发追击和自动行动。让引擎重算，才能用相同的规则检查手动操作、搜索候选和导入的回放。参见[复算示例](combat/replay.mdx)。
+
+搜索、规划和批量配装可能占用独立的计算名额。服务忙时可能返回 409。不要将候选结果直接当作用户已经采纳的方案。
+
+## 在哪里修改规则
+
+修改角色机制或关卡脚本前，请先查[模型 4 规则](combat/model4.mdx)。操作步骤和结算逻辑分开维护。
+
+| 变更 | 首先查看 | 同时核对 |
+| --- | --- | --- |
+| 属性、装备类型、终局档案结构 | domain <CodeRef path="crates/domain/src/lib.rs" /> | 装备 <CodeRef path="crates/domain/src/equipment.rs" />、档案 <CodeRef path="crates/domain/src/archive.rs" />和输入适配 |
+| 战斗状态、技能、效果、召唤和搜索 | engine <CodeRef path="crates/engine/src/lib.rs" /> | 资源 <CodeRef path="crates/engine/src/resources.rs" />、触发 <CodeRef path="crates/engine/src/triggers.rs" />、扩展机制 <CodeRef path="crates/engine/src/expanded.rs" /> |
+| 角色准入和面板 | 角色内容 <CodeRef path="crates/application/src/content.rs" /> | 战斗编译 <CodeRef path="crates/application/src/content/battle.rs" />、面板 <CodeRef path="crates/application/src/equipment/build.rs" />和历史模型 |
+| 背包、评分、联合配装 | 装备入口 <CodeRef path="crates/application/src/equipment.rs" /> | 评分 <CodeRef path="crates/application/src/equipment/scoring.rs" />、优化器 <CodeRef path="crates/application/src/equipment/optimize/mod.rs" />、跨队分配 <CodeRef path="crates/application/src/lab/allocation/mod.rs" /> |
+| 单靶校准与交互规划 | 经典单靶 <CodeRef path="crates/application/src/classic/mod.rs" />、计划 <CodeRef path="crates/application/src/lab/planning.rs" /> | 分别使用场景回放和指令轴，不混用格式 |
+| 快照、显式更新、攻略载入 | infrastructure <CodeRef path="crates/infrastructure/src/lib.rs" /> | 数据中心 <CodeRef path="crates/infrastructure/src/sync/center.rs" />、攻略映射 <CodeRef path="crates/infrastructure/src/guides/mod.rs" /> |
+| HTTP、命令行、交付 | server <CodeRef path="crates/server/src/main.rs" />、cli <CodeRef path="crates/cli/src/main.rs" />、packaging <CodeRef path="crates/packaging/Cargo.toml" /> | [接口范围](reference/api.mdx)、[运行包恢复](runtime/delivery.mdx) |
+| 战场、图鉴和试装 | Svelte 应用 <CodeRef path="frontend/src/app/App.svelte" /> | `frontend/src/features/` 下的 `battle`、`axis`、`dossier`、`inventory`；界面不另写一套战斗公式 |
+
+## 区分版本和存储
+
+开发模式下，图鉴中间件 <CodeRef path="frontend/dev/dossier.ts" />从仓库的 `data/current.json`、活动 release、`data/dossier-cache/` 和 `frontend/dev/relics.local/` 取资料。头像中间件 <CodeRef path="frontend/dev/media.ts" />读取仓库的头像及终局缓存。给 Rust 设置 `STAR_DATA_DIR` 不会重定向这两个中间件；做完整联调时须核对版本是否一致。
+
+- **HTTP 修订**定义请求和响应结构。新增服务端路由不等于前端代理和客户端已经支持。
+- **模型版本**定义简化规则和角色准入。变更结算语义时要验证旧轴，不得复用不兼容的模型号。
+- **数值快照和终局档案**分别绑定数据与关卡。服务的快照管理 <CodeRef path="crates/server/src/service.rs" />会检查活动指针和档案变化，必要时重载。已取得快照的请求继续持有原对象。
+- **图鉴与攻略**是参考资料。展示文本不自动变成战斗规则，缺图不等于缺少角色数值。
+
+定义表 <CodeRef path="ui/definitions.json" /> 由 Rust 编译时读取。公开版的头像索引 <CodeRef path="ui/wiki-icons.json" /> 默认为空，不分发图片。
+
+## 手动行动的实现依据
+
+<CodeRef path="frontend/src/api/client.ts" />
+<CodeRef path="frontend/src/app/session.ts" />
+<CodeRef path="crates/server/src/main.rs" />
+<CodeRef path="frontend/dev/bridge.ts" />
+<CodeRef path="crates/application/src/lab/mod.rs" />
+<CodeRef path="crates/engine/src/lib.rs" />
+<CodeRef path="crates/application/src/lab/view.rs" />
+<CodeRef path="crates/application/src/lab/axis.rs" />

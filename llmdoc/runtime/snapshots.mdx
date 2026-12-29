@@ -1,0 +1,48 @@
+---
+description: "快照回滚与数据重载：缺表、终局档案、版本指针、旧回放和资料缓存的排查顺序。"
+kind: guide
+relations:
+  requires: [architecture.mdx]
+  related: [runtime/contracts.mdx]
+code:
+  paths:
+    - crates/application/src/data.rs
+    - crates/cli/tests/data.rs
+    - crates/infrastructure/src/lib.rs
+    - crates/infrastructure/src/catalog/**
+    - crates/infrastructure/src/sync/**
+    - crates/server/src/service.rs
+    - crates/server/src/tests/data.rs
+    - update-data.cmd
+---
+
+# 快照回滚不是整套环境回滚
+
+## 更新与撤回
+
+在项目根目录指定 `STAR_DATA_DIR` 为已授权的独立副本。先运行 `cargo run --locked --release -p star-cli -- data status`。使用[云端预编译包](../guide/cloud.mdx)时，把 `cargo run --locked --release -p star-cli --` 换成 `.\bin\star-cli.exe`。
+
+1. 用 `data check` 主动检查来源，确认版本后用 `data stage` 准备候选。需要指定来源时，两步均传 `--source 目录`。同步联网前检查 `STAR_OFFLINE`。
+2. 检查候选指纹，再用 `data apply 指纹` 启用。`update-data.cmd` <CodeRef path="update-data.cmd" /> 直接执行 `data update`，包含切换，不是只读检查。
+3. 用 `data status` 确认当前和上一版。确需撤回时只执行一次 `data rollback`，再查状态并重新打开工作台。
+
+`data/snapshot.json` 是清单，不是数值表。数值版本、终局档案、头像与图鉴缓存、浏览器个人资料分别管理。不要把它们打成一个包复制到测试环境。
+
+## 确认哪一层出了问题
+
+| 现象 | 检查位置 | 不应做什么 |
+| --- | --- | --- |
+| `check` 找不到表 | 数据根、基础清单、活动指针和对应 release | 不新建空表，不覆盖现有清单 |
+| 单靶正常而交互失败 | `endgame/endgame.json`、角色与配装编译 | 不把图片缓存当成战斗必需品 |
+| 切换后旧轴失效 | `pin` 中的模型、数值指纹、档案摘要 | 不拼接新指纹重用旧轴 |
+| Rust 和开发页面显示不同 | 比较 `STAR_DATA_DIR` 与 Vite 直接读取的仓库目录 | 不把独立数据副本误当成 Vite 的数据源 |
+
+## 切换响应丢失
+
+先查 `data status` 中的 `active` 与 `previous`，核对目标后再决定是否操作。不要重复提交切换或回滚。Rust 服务会检查版本指针与档案文件状态；已取得快照的请求继续持有原对象。重新取得目录和指纹，别把较早响应套到新数据上。
+
+在隔离副本验证候选失败、过期切换和恢复。`STAR_OFFLINE=1` 只约束 Rust 同步流程，不保证 Python、浏览器或依赖安装都断网。
+
+<CodeRef path="crates/infrastructure/src/sync/release.rs" symbol="switch" />
+<CodeRef path="crates/server/src/service.rs" symbol="refresh" />
+<CodeRef path="crates/infrastructure/src/lib.rs" symbol="read_archive" />

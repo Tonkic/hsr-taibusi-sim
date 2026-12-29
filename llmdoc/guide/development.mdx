@@ -1,0 +1,117 @@
+---
+description: "开发环境、Rust 构建、前端测试、回归命令、环境变量与文档维护规则。"
+kind: guide
+relations:
+  related: [runtime/delivery.mdx, maintenance.mdx]
+---
+
+# 构建、测试和维护文档
+
+[文档首页](../start.mdx) · [新版架构](../architecture.mdx) · [接口参考](../reference/api.mdx) · [Windows 打包](../runtime/delivery.mdx)
+
+从仓库根目录打开 PowerShell，按[环境要求](setup.mdx#检查环境)准备工具。以下是验证方法，不是某个版本已经通过的证明。只改文档时，先运行[文档检查](#维护文档)。
+
+## 构建与基础测试
+
+### Rust 工作区
+
+用独立输出目录避免影响正在使用的程序。以下命令假定 Cargo 缓存齐备；缺少依赖时先按[故障排除](troubleshooting.mdx)准备缓存。
+
+```powershell
+$env:CARGO_TARGET_DIR = Join-Path $env:TEMP ('star-build-' + [guid]::NewGuid())
+cargo build --release --locked --offline -p star-server -p star-cli -p star-pack
+cargo test --workspace --locked --offline
+```
+
+`--workspace` 运行所有 Rust 包的默认测试。只测试某个包时改用 `-p 包名`。默认不执行标为 `#[ignore]` 的冻结数据或打包验收；不要将默认测试通过写成完整交付验收通过。
+
+想避免本地生成编译目录，可用[云端构建与浏览器测试](cloud.mdx)。旧 Python 和原生内核对照只在[历史副本](../runtime/legacy.mdx#恢复历史基线)中运行。
+
+### 新版前端
+
+进入 `frontend/`。首次安装或锁文件变化时先执行 `npm.cmd ci`。每次执行一项，失败时先解决当前错误。
+
+```powershell
+Set-Location frontend
+npm.cmd run check
+npm.cmd test
+npm.cmd run build
+npm.cmd run size
+```
+
+`check` 检查 Svelte 和 TypeScript；`test` 运行单元测试；`build` 生成 `dist/`；`size` 检查构建产物。完整单测需要 `data/current.json` 和活动版本的套装、角色、行迹及技能表。无数据时用 `npm.cmd run test:portable` 替换 `npm.cmd test`，不执行 `setText` 和 `traces`。浏览器验收另需本机 Chrome 和开发依赖中的 `playwright-core`。
+
+| 在 `frontend/` 执行 | 覆盖范围与前提 |
+| --- | --- |
+| `npm.cmd run test:components` | 模拟战斗和真实图鉴组件，需要活动图鉴表与图片；默认占用 15174，不要和预览并行 |
+| `npm.cmd run test:e2e` | 模拟开发页面及使用样例响应的构建产物；不能证明 Rust 联调通过 |
+| `npm.cmd run test:live` | 先构建并启动 18765 的 Rust 服务，准备本机战场图片、图鉴及已核验攻略。测试自启 15175 预览，覆盖模型切换、攻略、强化普攻、回放与失败恢复。`migration.mjs` 另验搜轴、接管、改轴、背包、优化、逐档分配与单靶，使用合成库存，不查找私人导出。旧轴指纹不匹配时验证拒绝且不替换战场 |
+| `npm.cmd run test:dossier` | 先构建，准备匹配的本地图鉴、角色资料及 196 张通过摘要验证的遗器 PNG。测试自行启动 15175 预览 |
+| `npm.cmd run perf` | 使用样例测量；`npm.cmd run perf -- --live` 使用 Rust 服务和本机资料，二者不可混报。三轮采样加空闲观察至少 240 秒，另预留浏览器启动和测量时间 |
+
+串行执行会占用同一端口的测试。Vite 的图鉴和图片并不跟随 `STAR_DATA_DIR`，参见[版本和存储](../architecture.mdx#区分版本和存储)。完成后执行 `Set-Location ..` 返回仓库根目录。
+
+生产构建将图鉴、背包和工具合并为按需加载的 `workshop`，静态行迹与套装模板由 Vite 生成 `assets/dossier-text.json`，普通界面图标复用页面内 SVG 定义。不要遗漏文字资源，也不要打包本机官方图片。体积检查按全部 `.js` 逐个 gzip 后求和，上限 102,400 字节，不是只量首屏。
+
+<CodeRef path="frontend/vite.config.ts" />
+<CodeRef path="frontend/tests/size.mjs" />
+
+### 验证契约
+
+1. 按[契约校验环境](../reference/revisions.mdx#契约校验环境)准备独立的 Ajv 8 依赖目录，并在同一终端设置 `NODE_PATH`。
+2. 在仓库根目录运行只读检查。
+
+   ```powershell
+   node contracts\v1\build.cjs --check
+   node tests-rust\check-contract.cjs
+   ```
+
+3. 第一条检查生成物与生成器是否一致，第二条校验类型、样例和反例。默认不连接服务。失败时先比较 `info.version`、生成器和样例修订，不要为了让检查通过直接覆盖生成物。
+
+[接口清单](../reference/api.mdx#源码扩展)中的 26 个 POST 均已纳入前端开发代理。联调时区分 Rust 直连、Vite 转发和界面入口，见[代理与接口联调](../runtime/contracts.mdx)。
+
+## 环境变量
+
+环境变量须在启动相应进程前设置。使用新的 PowerShell 窗口，结束后关闭该窗口即可丢弃会话设置。测试路径使用绝对路径。
+
+| 运行变量 | 读取方与作用 |
+| --- | --- |
+| `STAR_DATA_DIR` | Rust CLI 和服务的数据根。默认读取带 `star-package.json` 的程序目录下的 `data/`，开发时读取工作目录下的 `data/` |
+| `STAR_DIST_DIR` | Rust 服务静态文件根。默认包内 `dist/` 或开发目录 `frontend/dist/`；不改变默认端口规则 |
+| `STAR_PORT` | Rust 服务回环端口。完整包或 `start-viewer.cmd` 默认 8765，否则 18765；`0` 自动选择 |
+| `STAR_OFFLINE` | 值为 `1` 时禁止 Rust 同步流程联网。不限制 npm、Cargo 或浏览器网络 |
+| `STAR_GUIDE_FILE` | 已编译的本机攻略 JSON，必须匹配当前数据与摘要。参见[导入攻略](../reference/api.mdx#导入攻略) |
+| `HSR_EXPORT_DIR` | 额外的本机库存导出目录。另查数据根的 `imports/`；测试时设为空的隔离目录，不使用真实导出 |
+| `STAR_PLAYSAGE_DIR` | 数据同步时的本地 PlaySage 根目录（绝对路径），默认使用数据根下的 `playsage/`，CLI 可用 `--source` 覆盖 |
+
+### 隔离验收与基准
+
+- `STAR_TEST_DATA`：冻结公开数据副本。完整验收包括基础清单和表、增量、活动指针、对应 release 与终局档案。测试断言固定指纹，不能用任意更新版本替代。精确名册对照还需 `STAR_TEST_REFERENCE`，指向未公开的本地基线文件。
+- `STAR_TEST_BIN`：包含三个 Rust 程序的 release 目录。`STAR_TEST_DIST` 指向已构建的前端目录；缺省只验后端。`STAR_TEST_LIBRARY` 指向尚不存在的 JSON，由包内浏览器验收写入、契约校验读取。
+- `STAR_TEST_GUIDE_HTTP=1`：为契约脚本启用攻略真实回环测试 <CodeRef path="tests-rust/guide-http.cjs" />，另需 `STAR_TEST_BIN`、`STAR_TEST_DATA` 和核验过的 `STAR_GUIDE_FILE`。
+- `STAR_TEST_CASES`、`STAR_TEST_FRAMES`：追加请求响应矩阵和逐帧基线；Windows 多路径用分号分隔。`STAR_TEST_STATUS`、`STAR_TEST_CLASSIC` 分别指定状态和单靶基线。设置 `STAR_BENCH` 会启用重复计时，不用时移除变量。
+- `CHROME_CHANNEL`：前端浏览器测试通道，默认 `chrome`。`LAB_MOCK_URL` 仅替换模拟测试地址。`PI_SCRATCH_DIR` 可指定浏览器临时目录；重建部分 Python 基线还要求在其下的隔离旧树运行。
+
+## 维护文档
+
+修改功能时，在同一批变更中更新读者会用到的页面。优先维护一处事实来源，其他页面链接到它。
+
+| 发生了什么变化 | 同步更新 |
+| --- | --- |
+| 入口、依赖、数据或恢复方式变化 | [安装](setup.mdx)、[排障](troubleshooting.mdx)、[打包](../runtime/delivery.mdx) |
+| 按键、界面、操作范围变化 | [版本对照](../runtime/workbench.mdx)和对应版本的操作步骤 |
+| 命令、模型、接口或字段变化 | [参考页](../reference/api.mdx)、[契约记录](../reference/revisions.mdx)、生成器与正反例；核对前端代理 |
+| 模块职责、公式或证据变化 | [架构](../architecture.mdx)、[来源与假设](../reference/sources.mdx)；保留原版本证据 |
+| 新增或移动页面 | 从[文档首页](../start.mdx)添加入口，并更新所有指向旧路径和标题的链接 |
+
+正式正文只在 `llmdoc/` 维护。按照[写作示例](../maintenance.mdx#按读者的问题组织正文)选择模板。复现实验使用合成输入，不把开发者的个人目录写成必要前提。
+
+在项目根目录运行[完整文档检查](../maintenance.mdx#验证同一套文档)。如果尚未缓存 CLI，先用 Python 3.11 或以上版本和 Git 检查本地链接、标题、源码引用和接口清单：
+
+```powershell
+python -X utf8 tools\check_docs.py
+```
+
+静态检查不需要服务、联网或额外 Python 包。它会比较文档、OpenAPI、Rust POST 路由和开发代理。表格、标题、目录或路由注册方式改变后，要同步更新解析规则。脚本不验证外部网站、复杂 Markdown 语法、字段语义、界面行为或实机一致性。
+
+<CodeRef path="tools/check_docs.py" />

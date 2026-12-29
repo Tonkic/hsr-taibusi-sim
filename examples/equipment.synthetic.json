@@ -1,0 +1,16 @@
+{
+  "light_cones": [
+    {"id": "20000", "level": 70, "ascension": 5, "superimposition": 3, "location": "1002"},
+    {"id": "21003", "level": 80, "ascension": 6, "superimposition": 3, "location": ""},
+    {"id": "24001", "level": 80, "ascension": 6, "superimposition": 5, "location": ""}
+  ],
+  "relics": [
+    {"set_id": "102", "slot": "Head", "rarity": 5, "level": 15, "mainstat": "HP", "substats": [{"key": "CRIT Rate_", "value": 9.0}, {"key": "ATK", "value": 16}], "location": "1002"},
+    {"set_id": "102", "slot": "Hands", "rarity": 5, "level": 15, "mainstat": "ATK", "substats": [{"key": "HP_", "value": 4.3}], "location": "1002"},
+    {"set_id": "102", "slot": "Body", "rarity": 5, "level": 12, "mainstat": "CRIT Rate", "substats": [], "location": "1002"},
+    {"set_id": "102", "slot": "Feet", "rarity": 5, "level": 15, "mainstat": "SPD", "substats": [], "location": "1002"},
+    {"set_id": "301", "slot": "Planar Sphere", "rarity": 5, "level": 15, "mainstat": "Wind DMG Boost", "substats": [], "location": "1002"},
+    {"set_id": "301", "slot": "Link Rope", "rarity": 5, "level": 15, "mainstat": "ATK", "substats": [], "location": "1002"},
+    {"set_id": "102", "slot": "Feet", "rarity": 5, "level": 15, "mainstat": "ATK", "substats": [{"key": "SPD", "value": 4}], "location": ""}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "format":"star-lab-1",
+  "request":{
+    "pin":"1:56ac996a1750fc410e0b374a433a52739657bcd3df2d02160b983f9ae93667f4:035aaf54261ba322e9b80c8cd5990837116ec24049794805afe8f9312e32f783",
+    "period":"1037","floor":1,"goal":"zero","scope":"both","equipment":"example","seed":7,"turbulence":0,"countBy":"item",
+    "pool":["1002","1105","1013","1103","1106","1202","1206","1110","1009","1109","1003","1101","1102","1303"],
+    "teams":[[{"id":"1002","variant":0},{"id":"1009","variant":0},{"id":"1013","variant":0},{"id":"1102","variant":0}],[{"id":"1003","variant":0},{"id":"1103","variant":1},{"id":"1202","variant":0},{"id":"1206","variant":1}]],
+    "lines":[
+      ["1102:skill:e3","1102:basic:e1","1102:ult:e2","1002:basic:e2","1009:skill:e1","1013:skill:*","1102:basic:e2","1102:skill:e5","1002:skill:e4","1002:ult:e4","1009:skill:e5","wait","1013:basic:e4","1013:ult:*","1009:ult:*","1102:skill:e4","1102:ult:e5","1102:basic:e5","1002:skill:e5","1009:basic:e5"],
+      ["1202:basic:e2","1206:skill:e2","1103:skill:e2","1003:skill:e2","1103:ult:*","1202:basic:e2","1206:basic:e2","1103:basic:e2","1003:basic:e2","1003:ult:*","1206:skill:e4","1206:ult:e4","1206:skill:e4","1202:basic:e4","1202:ult:1206","1103:skill:e4","1003:skill:e5","1206:skill:e5","1202:basic:e4","1206:ult:e5","1206:skill:e5","1103:skill:e5","1103:ult:*"]
+    ]
+  }
+}

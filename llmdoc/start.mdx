@@ -1,0 +1,65 @@
+---
+description: "太卜司文档首页：选择运行版本，查找操作指南、实现依据、维护流程和历史记录。"
+kind: guide
+relations:
+  related: [guide/setup.mdx, architecture.mdx, maintenance.mdx]
+---
+
+# 太卜司文档首页
+
+太卜司在本机比较装备、技能、行动顺序和种子对战斗结果的影响。它不连接游戏账号。合成回归能验证结果是否可复现，不能代替实机测量。
+
+**第一次运行？** 先看[安装和数据准备](guide/setup.mdx)。公开源码不含数值快照和终局档案。没有授权数据时可先[预览界面](guide/setup.mdx#只预览界面)。
+
+想在浏览器里阅读？用[本地文档阅读器](maintenance.mdx#用浏览器或终端阅读)打开本页，不需要启动战斗服务。
+
+## 选择入口
+
+| 你现在有什么 | 从这里开始 |
+| --- | --- |
+| Windows 完整包 | [解压后运行](guide/setup.mdx#使用运行包) · [核验和恢复](runtime/delivery.mdx) |
+| 源码与授权数据 | [启动新版工作台](guide/setup.mdx#启动新版工作台) · [完成第一次普攻](runtime/workbench.mdx#完成第一步并检查结果) |
+| 想免本地编译或只用浏览器 | [云端构建与私有预览](guide/cloud.mdx) |
+| 根目录的 `start-viewer.cmd` | [启动 Rust 工作台](guide/setup.mdx#启动新版工作台)，默认 8765 |
+| 了解历史对照的前提 | [恢复历史基线](runtime/legacy.mdx#恢复历史基线)，不要覆盖当前工作区 |
+| 错误提示或打不开的回放 | [按现象排查](guide/troubleshooting.mdx) · [数据回滚](runtime/snapshots.mdx) |
+
+旧版用 **Q** 普攻，新版用 **F** 普攻、**Q** 放终结技。端口 8765 可能对应任一版本。先核对程序名，再查[快捷键](runtime/workbench.mdx#快捷键)。
+
+## 在新版工作台完成任务
+
+| 我想…… | 入口 | 说明 |
+| --- | --- | --- |
+| 换关卡或改目标 | **M** | [设置关卡和种子](runtime/workbench.mdx#切换分期和目标) |
+| 让模拟器接着打 | **P** | [搜索、比较和采纳行动方案](guide/planning.mdx) |
+| 回看一步，或换个招式 | **R** | [打开和导出回放](guide/playback.mdx) · [从某一步改招](guide/planning.mdx#从某一步改招) |
+| 导入装备并分给多队 | **B** | [库存和跨队配装](guide/inventory.mdx) |
+| 按攻略试穿 | **C** | [技能与攻略](guide/inventory.mdx#查技能与按攻略试穿) |
+
+## 读懂结果
+
+- **行动轴**是每队的玩家指令序列。一次指令可能引发多个自动事件。见[复算原理](combat/replay.mdx)。
+- **行动值（AV）**用来衡量战斗时间。**种子**决定随机过程的起点；比较方案时请固定种子、关卡和目标。
+- **版本指纹（`pin`）**标识回放需要的模型、数值和关卡版本。`1.0.0-rc.4` 是 HTTP 契约修订，和[战斗模型](reference/api.mdx#模型与角色)不是同一个版本号。
+- **角色名单与装备**：[谁能出战](combat/admission.mdx) · [模型 4 规则](combat/model4.mdx) · [实物独占与评分](combat/equipment.mdx) · [攻略导入排障](combat/guides.mdx)。
+
+## 旧版、单靶演练和数据
+
+- **演练与校准**：[Rust 单靶算例](guide/setup.mdx#运行单靶算例) · [单靶回放格式](runtime/legacy.mdx) · [历史合成基线](legacy/calibration.mdx#命令行示例) · [场景配置](legacy/calibration.mdx#配置说明) · [逐项校准](legacy/calibration.mdx#逐项校准)。
+- **旧版网页**：[搜轴和编辑](legacy/manual.mdx#战斗操作) · [导入库存](legacy/manual.mdx#背包与试装) · [自动配装](legacy/manual.mdx#遗器评分与自动配装)。
+- **数据**：[来源、假设与重建](reference/sources.mdx) · [更新与撤回](runtime/snapshots.mdx#更新与撤回) · [终局档案](guide/setup.mdx#准备交互战斗)。
+
+## 开发和交付
+
+- [新版规则归属](architecture.mdx#在哪里修改规则) · [旧版架构与验收](legacy/architecture.mdx)
+- [Rust CLI、模型和 HTTP 路径](reference/api.mdx) · [契约修订记录](reference/revisions.mdx) · [服务与代理联调](runtime/contracts.mdx)
+- [构建和测试](guide/development.mdx) · [环境变量](guide/development.mdx#环境变量) · [维护 llmdoc](maintenance.mdx)
+
+## 查看实验与验收记录
+
+报告只说明当时的配置和规则，不是实机攻略，也不代表现有构建已经通过。先核对版本，再比较结果。
+
+| 你要复核什么 | 记录 |
+| --- | --- |
+| 角色动作与测试范围 | [模型 4 首轮验收](reports/model4.mdx) · [RC.4 前端验收](reports/workbench-rc4.mdx) |
+| 1037 第 12 层的相同配装为何结果不同 | [早期配装对照](reports/guide30.mdx) · [combat-7 开局与分账](reports/combat7.mdx) · [combat-8 盲盒与光锥](reports/combat8.mdx) |

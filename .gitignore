@@ -1,0 +1,42 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+# Local reference files: review redistribution rights before publishing.
+/data/*
+
+/runs/
+/target/
+# Optional downloaded Windows binaries; never commit a local build.
+/bin/
+/tests-rust/validator/node_modules/
+# Local llmdoc investigations and caches; keep knowledge pages and probes visible.
+/.llmdoc-tmp/
+# Browser test output and the local archive of superseded C0 briefs.
+/frontend/reports/*.png
+/docs/dual-ai-C0.zip
+
+# Never stage local inputs, credentials, or captured output for public builds.
+.env
+.env.*
+!.env.example
+.npmrc
+.cargo/credentials*
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa*
+id_ed25519*
+*.log
+*.zip
+*.7z
+*.webp
+*.png
+*.jpg
+/frontend/reports/
+/docs/dual-ai/
+/private/
+/imports/
+/.idea/
+/.vscode/

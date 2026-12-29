@@ -1,0 +1,39 @@
+---
+description: "装备独占与遗器评分：静态面板、库存归属、候选预选、跨队分配及实战复算。"
+kind: reference
+relations:
+  related: [combat/replay.mdx, combat/admission.mdx]
+code:
+  paths:
+    - crates/domain/src/equipment.rs
+    - crates/application/src/equipment.rs
+    - crates/application/src/equipment/**
+    - crates/application/src/lab/allocation/**
+    - crates/application/tests/gear.rs
+    - crates/engine/src/loadout.rs
+    - examples/equipment.synthetic.json
+    - examples/inventory.synthetic.json
+---
+
+# 同一件装备不能靠复制记录分给两个人
+
+模板 ID 确定装备类型，不是库存中的实物身份。同模板可以有多件副本。分配、采纳与对照测试都要沿用规范化输入的实物序号，不能按名称、显示值或模板 ID 反推。
+
+例如，库存中第 3 件和第 8 件遗器同名。可以分别给甲和乙；如果两队都选第 3 件，就发生冲突。不要为了消除冲突而合并所有同名装备。
+
+在工作台操作，请看[导入库存和跨队分配](../guide/inventory.mdx)。
+
+## 三个独立问题
+
+- **能否使用**：检查部位、命途、等级、叠影、穿戴归属与冲突。允许借用不等于允许使用穿戴者未知的光锥。空 `owner` 不能抹掉 `unidentified_owner`。
+- **静态面板是否变化**：用同一快照和练度编译两套配装，比较当前属性。强化预估、权重和推荐文字不应改变当前结算。
+- **实战是否更好**：固定场景和种子复算。高评分并不保证更高伤害。两套都击杀同一试验靶时，有效伤害会封顶，改比击杀时的行动值。
+
+## 验收反例
+
+在合成库存中准备两件相同模板、不同实物序号的装备。检查两个合法副本能否分别分配、同一序号能否重复占用，以及取消候选是否保持原库存不变。再加入未知归属和冲突条目，分开验证授权条件。
+
+<CodeRef path="crates/application/src/equipment/inventory.rs" />
+<CodeRef path="crates/application/src/equipment/scoring.rs" />
+<CodeRef path="crates/application/src/lab/allocation/mod.rs" />
+<CodeRef path="crates/application/tests/gear.rs" />

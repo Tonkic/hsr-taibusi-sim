@@ -1,0 +1,16 @@
+[package]
+name = "star-application"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+star-domain = { path = "../domain" }
+star-engine = { path = "../engine" }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+star-infrastructure = { path = "../infrastructure" }
