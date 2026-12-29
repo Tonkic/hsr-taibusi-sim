@@ -1,0 +1,11 @@
+{
+  "name": "taibusi-windows-build",
+  "private": true,
+  "scripts": {
+    "icons": "tauri icon app-icon.svg -o icons",
+    "bundle": "tauri build --ci -b nsis -- --locked"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

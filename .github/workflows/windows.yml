@@ -65,6 +65,32 @@ jobs:
           }
       - name: Open the real Rust server in Chrome without any data
         run: npm --prefix frontend run test:server -- "${{ runner.temp }}/star-windows"
+      - name: Prepare the public desktop runtime and embedded synthetic demo
+        run: |
+          npm ci --prefix desktop --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo fetch --manifest-path desktop/Cargo.toml --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node desktop/stage.cjs "$env:RUNNER_TEMP/star-windows" "$env:GITHUB_WORKSPACE"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm --prefix desktop run icons
+      - name: Test Tauri and build the current-user installer
+        working-directory: desktop
+        run: |
+          $env:RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE=local --remap-path-prefix=$env:GITHUB_WORKSPACE=source"
+          cargo test --release --locked --features custom-protocol
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run bundle
+      - name: Verify the installer payload, create portable ZIP and calculate SHA-256
+        run: ./desktop/package.ps1 -Destination "$env:RUNNER_TEMP/desktop-windows"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: desktop-windows-${{ github.sha }}
+          path: ${{ runner.temp }}/desktop-windows/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name != 'pull_request'
         with:

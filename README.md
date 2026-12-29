@@ -8,6 +8,16 @@
 
 An unofficial **Honkai: Star Rail combat simulator and build optimizer**. Compare action sequences, inspect individual turns and search for team loadouts. The Rust engine runs locally; the browser UI is in Chinese.
 
+## Windows x64 下载 · Download
+
+[下载最新桌面版 · Latest release](https://github.com/Tonkic/hsr-taibusi-sim/releases/latest) · [全部版本 · All releases](https://github.com/Tonkic/hsr-taibusi-sim/releases)
+
+- **安装版**：选择 `-setup.exe`。**免安装版**：解压 `-portable.zip`，保留 `runtime` 目录并运行 `taibusi.exe`。
+- **工作台**菜单可切换合成演示与本机演算，也可在浏览器中打开同一服务。首次使用默认空目录时显示演示。实际演算需另备授权数据。
+- Windows 需要 WebView2。当前程序未签名，请用 `Get-FileHash` 对照 `SHA256SUMS.txt` 核对下载内容。不要下载自动生成的源码包来安装。
+
+Choose the installer or extract the entire portable ZIP and launch `taibusi.exe`. Both use WebView2 and include a scripted demo. Binaries are unsigned; verify the supplied SHA-256 checksums.
+
 ## 试用 · Try it
 
 | 模式 / Mode | 适合 / Use it for |

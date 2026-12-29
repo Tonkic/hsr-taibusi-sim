@@ -1,6 +1,8 @@
 {
   "schema": "llmdoc.probes/v1",
   "concept": [
+    {"query": "Windows 桌面安装包", "expectOwner": "guide/cloud.mdx"},
+    {"query": "GitHub Release 发布", "expectOwner": "guide/cloud.mdx"},
     {"query": "AI 搜轴与改轴", "expectOwner": "guide/planning.mdx"},
     {"query": "打开本机回放", "expectOwner": "guide/playback.mdx"},
     {"query": "背包与跨队分配", "expectOwner": "guide/inventory.mdx"},
@@ -27,6 +29,10 @@
     {"query": "llmdoc 维护流程", "expectOwner": "maintenance.mdx"}
   ],
   "file": [
+    {"path": "desktop/src/main.rs", "expectOwner": "guide/cloud.mdx"},
+    {"path": "desktop/package.ps1", "expectOwner": "guide/cloud.mdx"},
+    {"path": "desktop/stage.cjs", "expectOwner": "guide/cloud.mdx"},
+    {"path": ".github/workflows/release.yml", "expectOwner": "guide/cloud.mdx"},
     {"path": "tests-rust/replays/model4-1037-12-seed7-guide30-combat7-short.json", "expectOwner": "reports/combat7.mdx"},
     {"path": "tests-rust/replays/model4-1037-12-seed7-guide30-combat8-seeds.csv", "expectOwner": "reports/combat8.mdx"},
     {"path": "AGENTS.md", "expectOwner": "maintenance.mdx"},
@@ -55,6 +61,7 @@
     {"path": "llmdoc.probes.json", "expectOwner": "maintenance.mdx"}
   ],
   "negative": [
+    {"path": "desktop/src/server.rs", "forbidOwner": "runtime/contracts.mdx"},
     {"path": "tests-rust/replays/model4-1037-12-seed7-guide30-combat7-short.json", "forbidOwner": "reports/combat8.mdx"},
     {"path": "tests-rust/replays/model4-1037-12-seed7-guide30-combat8-short.json", "forbidOwner": "reports/combat7.mdx"},
     {"path": "crates/engine/src/rules/actions.rs", "forbidOwner": "reports/model4.mdx"},

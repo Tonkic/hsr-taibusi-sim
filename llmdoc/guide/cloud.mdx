@@ -1,5 +1,5 @@
 ---
-description: "云端构建与浏览器测试：GitHub Actions 编译 Windows 包，Codespaces 私有预览，授权数据留在本机。"
+description: "云端构建与浏览器测试：GitHub Actions、Windows 桌面安装包、GitHub Release 发布、Codespaces 私有预览。"
 kind: guide
 relations:
   requires: [architecture.mdx]
@@ -11,6 +11,8 @@ code:
     - frontend/tests/preview.mjs
     - frontend/tests/server.mjs
     - tools/notices.cjs
+    - desktop/**
+    - .github/workflows/release.yml
 ---
 
 # 云端构建与浏览器测试
@@ -53,6 +55,44 @@ code:
 4. 访问终端打印的回环地址，确认 **本机 Rust**，执行[第一步](../runtime/workbench.mdx#完成第一步并检查结果)。缺表或缺档案时接口会返回 503，不会自动改用模拟响应。按 Ctrl+C 关闭服务。
 
 构建包中的 `bin/`、`frontend/dist/`、第三方声明和两个启动脚本需一起保留。运行不需要 Cargo、Node 或 Python。它不包含完整数据、攻略或恢复清单，不能当作 [star-pack 完整离线包](../runtime/delivery.mdx)。不要将预编译程序混入正在修改的源码目录，否则启动器会优先使用旧程序。
+
+## Windows 桌面安装包
+
+桌面版用 Tauri 2 和 WebView2 显示同一套 Svelte 工作台。在公开仓库的 **Releases** 选择安装版 `-setup.exe` 或免安装版 `-portable.zip`。后者需完整解压，保留 `runtime`，双击 `taibusi.exe`。两种版本都需要 WebView2，当前用户安装器可联网补装。二进制未签名；用 `Get-FileHash` 对照 `SHA256SUMS.txt` 核对完整性，摘要不能代替身份认证。
+
+1. 启动 **HSR Taibusi Sim**。没有指定数据路径且默认目录为空时打开**合成演示**。选择 E1，按两次 **F** 再按 **R** 检查第一步；演示数值不代表真实战斗。
+2. 在 **工作台 → 打开数据目录** 中放入[已授权的数值与终局副本](setup.mdx#准备数值与终局档案)，重启后选择 **本机演算**。默认目录是 `%LOCALAPPDATA%\Taibusi\data`，也可在启动前设置 `STAR_DATA_DIR` 为已存在目录的绝对路径。真实请求失败不会改用演示结果。
+3. 选择 **工作台 → 在浏览器打开本机演算**，即可在默认浏览器访问同一服务。窗口和浏览器不共用当前操作进度。切换模式会重载页面，先导出要保留的回放。
+4. 退出桌面版时，其随机端口的服务一起关闭。需要独立运行浏览器版时，用原来的 `start-viewer.cmd`。卸载应用前另行备份数据目录。
+
+### 在 Windows x64 重新打包
+
+使用 Node 24、Rust MSVC 工具链、Windows SDK 和 7-Zip。准备同一次审核的公开源码副本和已解压的 `star-windows-提交号` 包。不要用内部联调样例代替合成演示。下列命令从包含 `desktop/` 的项目根目录执行；任意一步失败都应停止。
+
+```powershell
+$source = (Resolve-Path -LiteralPath (Read-Host '公开源码目录')).Path
+$artifact = (Resolve-Path -LiteralPath (Read-Host '公开 Windows 包目录')).Path
+npm.cmd ci --prefix "$source\frontend" --no-fund --no-audit
+cargo fetch --locked --manifest-path desktop/Cargo.toml --target x86_64-pc-windows-msvc
+node desktop/stage.cjs $artifact $source
+cd desktop
+npm.cmd ci --ignore-scripts --no-fund --no-audit
+npm.cmd run icons
+$env:RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE=local --remap-path-prefix=$pwd=desktop"
+cargo test --release --locked --features custom-protocol
+npm.cmd run bundle
+.\package.ps1 -Destination (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
+```
+
+安装器在 `target/release/bundle/nsis/`。<CodeRef path="desktop/stage.cjs" /> 只组装公开程序、网页和依赖声明。<CodeRef path="desktop/src/main.rs" /> 负责菜单与窗口，<CodeRef path="desktop/src/server.rs" /> 只接受子进程报告的数字回环端口。打包后核对资源、测试两种入口以及关闭窗口后端口释放，再单独决定是否签名和发布。
+
+### GitHub Release 发布
+
+公开仓库在 `main` 推送通过后生成 `desktop-windows-提交号`。<CodeRef path="desktop/package.ps1" /> 解开 NSIS，逐个对照运行文件与构建输入，再用同一份程序生成免安装 ZIP 和两份下载文件的 SHA-256 清单。不要把内部工作区当作发布源。
+
+1. 确认 `desktop/Cargo.toml` 和 `desktop/tauri.conf.json` 版本一致，并同步桌面锁文件。等待公开 `main` 的 Windows 工作流成功，下载这次提交的桌面产物检查。拉取请求和手动构建不能作为正式发布来源。
+2. 经授权后，在该提交上推送与桌面版本匹配的新标签 `v主版本.次版本.补丁`。<CodeRef path=".github/workflows/release.yml" /> 只取相同提交通过的 `main` 推送产物，不重新编译。云端产物过期时重跑原推送任务，不移动已发布标签。
+3. 在 **Releases** 确认两份下载文件及 `SHA256SUMS.txt`，重新下载并核对摘要。若发布失败，查匹配的构建、版本、文件清单和现有 Release，不覆盖已发布版本。
 
 ## 哪些检查在云端运行
 
