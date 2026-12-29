@@ -1,22 +1,39 @@
-name: Windows build and browser tests
+name: Windows Development Build
 
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        description: '测试包类型（不会发布 Release）'
+        options: [dev, rc]
+        default: dev
+        required: true
+      target:
+        type: string
+        description: '目标 X.Y.Z，留空自动取下一个次版本'
+        required: false
+  workflow_call:
+    inputs:
+      release_version:
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
 concurrency:
-  group: windows-${{ github.ref }}
-  cancel-in-progress: true
+  group: windows-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ inputs.channel }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   windows:
     runs-on: windows-2022
     timeout-minutes: 30
     env:
+      PACKAGE: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
       STAR_OFFLINE: '1'
       CARGO_INCREMENTAL: '0'
       CARGO_PROFILE_TEST_DEBUG: '0'
@@ -30,6 +47,19 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - run: node --test desktop/version.test.cjs
+      - name: Set the version in this checkout only
+        if: env.PACKAGE == 'true'
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.release_version && 'stable' || inputs.channel || 'dev' }}
+          TARGET_VERSION: ${{ inputs.release_version || inputs.target }}
+        run: |
+          $latest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name
+          if ($LASTEXITCODE -or $latest -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Unable to determine latest stable version.' }
+          $env:LATEST = $latest.Substring(1)
+          node desktop/version.cjs
       - run: cargo test --workspace --locked
       - run: cargo build --release --locked -p star-server -p star-cli -p star-pack
       - run: npm ci --prefix tests-rust/validator --ignore-scripts --no-audit --no-fund
@@ -74,27 +104,32 @@ jobs:
           node desktop/stage.cjs "$env:RUNNER_TEMP/star-windows" "$env:GITHUB_WORKSPACE"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm --prefix desktop run icons
-      - name: Test Tauri and build the current-user installer
+      - name: Test Tauri
         working-directory: desktop
         run: |
           $env:RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE=local --remap-path-prefix=$env:GITHUB_WORKSPACE=source"
           cargo test --release --locked --features custom-protocol
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build the current-user installer
+        if: env.PACKAGE == 'true'
+        working-directory: desktop
+        run: |
+          $env:RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE=local --remap-path-prefix=$env:GITHUB_WORKSPACE=source"
           npm run bundle
       - name: Verify the installer payload, create portable ZIP and calculate SHA-256
+        if: env.PACKAGE == 'true'
         run: ./desktop/package.ps1 -Destination "$env:RUNNER_TEMP/desktop-windows"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name != 'pull_request'
+        if: env.PACKAGE == 'true'
         with:
-          name: desktop-windows-${{ github.sha }}
+          name: desktop-windows-${{ steps.build.outputs.version }}-${{ github.sha }}
           path: ${{ runner.temp }}/desktop-windows/
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name != 'pull_request'
+        if: env.PACKAGE == 'true'
         with:
-          name: star-windows-${{ github.sha }}
+          name: star-windows-${{ steps.build.outputs.version }}-${{ github.sha }}
           path: ${{ runner.temp }}/star-windows/
           if-no-files-found: error
           retention-days: 7

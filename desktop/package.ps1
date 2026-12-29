@@ -6,7 +6,7 @@ $Destination = [IO.Path]::GetFullPath($Destination)
 if (Test-Path -LiteralPath $Destination) { throw 'Use a new output directory.' }
 $config = Get-Content -Raw -Encoding utf8 "$PSScriptRoot/tauri.conf.json" | ConvertFrom-Json
 $version = $config.version
-if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a stable version.' }
+if ($version -notmatch '^\d+\.\d+\.\d+(-(dev|rc)\.\d+(\.\d+)?)?$') { throw 'Invalid Windows build version.' }
 $manifest = Get-Content -Raw -Encoding utf8 "$PSScriptRoot/Cargo.toml"
 if ($manifest -notmatch ('(?m)^version = "' + [regex]::Escape($version) + '"\s*$')) { throw 'Cargo and Tauri versions differ.' }
 $prefix = "HSR-Taibusi-Sim_${version}_x64"

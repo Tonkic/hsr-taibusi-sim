@@ -29,6 +29,8 @@
     {"query": "llmdoc 维护流程", "expectOwner": "maintenance.mdx"}
   ],
   "file": [
+    {"path": ".github/workflows/ci.yml", "expectOwner": "guide/cloud.mdx"},
+    {"path": "desktop/version.cjs", "expectOwner": "guide/cloud.mdx"},
     {"path": "desktop/src/main.rs", "expectOwner": "guide/cloud.mdx"},
     {"path": "desktop/package.ps1", "expectOwner": "guide/cloud.mdx"},
     {"path": "desktop/stage.cjs", "expectOwner": "guide/cloud.mdx"},

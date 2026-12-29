@@ -1,17 +1,61 @@
-name: Publish Windows release
+name: Publish Release
 
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '正式版本号 X.Y.Z（不含 v）'
+        type: string
+        required: true
+      notes:
+        description: '本次更新说明（公开显示）'
+        type: string
+        required: true
+      confirm:
+        description: '确认将 main 公开发布为正式版并创建新标签'
+        type: boolean
+        required: true
+        default: false
 
 permissions: {}
 concurrency:
-  group: publish-${{ github.ref }}
+  group: publish-stable
   cancel-in-progress: false
 
 jobs:
+  authorize:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+      NOTES: ${{ inputs.notes }}
+      CONFIRMED: ${{ inputs.confirm }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - name: Require a fresh owner confirmation on main
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$GITHUB_ACTOR" == "$OWNER" && "$GITHUB_TRIGGERING_ACTOR" == "$OWNER" ]]
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$CONFIRMED" == true ]]
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$ ]]
+          [[ "$NOTES" =~ [^[:space:]] ]]
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          [[ "$head" == "$GITHUB_SHA" ]]
+          count=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$VERSION" --jq 'length')
+          [[ "$count" == 0 ]]
+  build:
+    needs: authorize
+    permissions:
+      contents: read
+    uses: ./.github/workflows/windows.yml
+    with:
+      release_version: ${{ inputs.version }}
   publish:
-    if: github.ref_type == 'tag' && github.event.created && !github.event.deleted
+    needs: build
+    if: github.ref == 'refs/heads/main' && inputs.confirm && github.run_attempt == 1 && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -20,39 +64,39 @@ jobs:
     env:
       GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+      NOTES: ${{ inputs.notes }}
     steps:
-      # No checkout: never execute code from a tag or a downloaded archive here.
-      - name: Find the successful main push for this exact commit
+      # Do not check out or execute project code with the write token.
+      - name: Verify this run's Windows packages and publish once
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          run=$(gh api "repos/$GH_REPO/actions/workflows/windows.yml/runs?branch=main&event=push&status=success&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0].id // empty')
-          [[ "$run" =~ ^[0-9]+$ ]] || { echo 'No successful Windows main build for this commit.'; exit 1; }
-          echo "Build: $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$run"
-          gh run download "$run" --name "desktop-windows-$GITHUB_SHA" --dir dist
-      - name: Verify the two packages and publish without replacing an existing release
-        working-directory: dist
-        run: |
-          set -euo pipefail
-          prefix="HSR-Taibusi-Sim_${GITHUB_REF_NAME#v}_x64"
+          gh run download "$GITHUB_RUN_ID" --name "desktop-windows-$VERSION-$GITHUB_SHA" --dir dist
+          cd dist
+          prefix="HSR-Taibusi-Sim_${VERSION}_x64"
           setup="$prefix-setup.exe"
           portable="$prefix-portable.zip"
           [[ $(find . -mindepth 1 | wc -l) -eq 3 ]]
           for f in "$setup" "$portable" SHA256SUMS.txt; do
             [[ -f "$f" && -s "$f" && ! -L "$f" ]]
           done
-          # Normalize the optional binary marker emitted by Windows coreutils.
           sha256sum "$setup" "$portable" | sed 's/ \*/  /' | cmp - SHA256SUMS.txt
-          cat > "$RUNNER_TEMP/notes.txt" <<'NOTES'
+          printf '%s\n\n' "$NOTES" > "$RUNNER_TEMP/notes.txt"
+          cat >> "$RUNNER_TEMP/notes.txt" <<'NOTES'
           **Windows x64 · 太卜司**
 
-          - 安装版：下载 `setup.exe` 结尾的文件，按向导安装。缺少 WebView2 时需要联网。
-          - 免安装版：完整解压 `portable.zip`，保留 `runtime` 文件夹，再运行 `taibusi.exe`。需要 WebView2。
-          - 首次打开空的默认数据目录时，可用合成演示体验 F、F、R。真实演算需要自备授权数据。工作台菜单可在浏览器打开同一本机服务。
-          - 当前版本未签名。请对照 `SHA256SUMS.txt` 核对下载文件；源码压缩包不含可执行程序。
+          - 安装版：选择 `-setup.exe`，缺少 WebView2 时需要联网。
+          - 免安装版：完整解压 `-portable.zip`，保留 `runtime` 并运行 `taibusi.exe`。
+          - 未签名。请对照 `SHA256SUMS.txt` 核对文件。合成演示不代表实战，真实演算需自备授权数据。
 
-          **Windows x64:** choose the installer or extract the portable ZIP and run `taibusi.exe`. WebView2 is required. Unsigned binaries; verify SHA-256 before use. Includes a scripted demo, not game data. Unofficial fan project.
+          Unofficial fan project. Unsigned Windows x64 binaries. WebView2 required. Includes a scripted demo, not game data.
           NOTES
-          gh release create "$GITHUB_REF_NAME" --verify-tag \
-            --title "太卜司 · HSR Taibusi Sim $GITHUB_REF_NAME" \
+          head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          [[ "$head" == "$GITHUB_SHA" ]]
+          latest=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          [[ "$latest" != "v$VERSION" ]]
+          printf '%s\n' "$latest" "v$VERSION" | sort -V -C
+          # Atomic create, never move/reuse an existing tag, never overwrite a release.
+          gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA" >/dev/null
+          gh release create "v$VERSION" --verify-tag --title "太卜司 · HSR Taibusi Sim v$VERSION" \
             --notes-file "$RUNNER_TEMP/notes.txt" "$setup" "$portable" SHA256SUMS.txt

@@ -1,6 +1,6 @@
 # 太卜司 · HSR Taibusi Sim
 
-[![Windows build and browser tests](https://github.com/Tonkic/hsr-taibusi-sim/actions/workflows/windows.yml/badge.svg)](https://github.com/Tonkic/hsr-taibusi-sim/actions/workflows/windows.yml)
+[![Windows Development Build](https://github.com/Tonkic/hsr-taibusi-sim/actions/workflows/windows.yml/badge.svg)](https://github.com/Tonkic/hsr-taibusi-sim/actions/workflows/windows.yml)
 
 **《崩坏：星穹铁道》非官方战斗模拟、行动轴规划与配装优化工具。**
 
@@ -17,6 +17,8 @@ An unofficial **Honkai: Star Rail combat simulator and build optimizer**. Compar
 - Windows 需要 WebView2。当前程序未签名，请用 `Get-FileHash` 对照 `SHA256SUMS.txt` 核对下载内容。不要下载自动生成的源码包来安装。
 
 Choose the installer or extract the entire portable ZIP and launch `taibusi.exe`. Both use WebView2 and include a scripted demo. Binaries are unsigned; verify the supplied SHA-256 checksums.
+
+日常提交只做测试或生成保留 7 天的 [开发构建](https://github.com/Tonkic/hsr-taibusi-sim/actions/workflows/windows.yml)。正式版仅由维护者手动发布。Development builds are not releases.
 
 ## 试用 · Try it
 
